@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 1.3.4 - 2026-12-05
+
+- 보안: 개발 도구 하위 의존성의 취약 버전을 `pnpm-workspace.yaml`의 `overrides`로 올림 — cross-spawn 7.0.6 → 7.1.2(GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh), minimatch 10.2.6 → 11.0.8(GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), glob 13.0.6·14.0.4 → 14.0.7(GHSA-qxr8-q827-836c), basic-ftp 5.3.1 → 6.2.6(GHSA-5pm8-86m8-9m6r), ws 8.22.1 → 8.23.1. 운영 의존성은 바뀌지 않음
+
 ## 1.3.3 - 2026-11-27
 
 - 성능: Sentry DSN이 없는 빌드에서도 쓰지 않는 Sentry 청크(약 30 kB)가 만들어져 번들 예산에 들어가던 문제를 고침. 값이 없는 `NEXT_PUBLIC_SENTRY_DSN`을 빈 값으로 박아(`next.config.ts`의 `env`) 분기가 빌드에서 빠짐. 쇼핑몰 전체 JS 366.74 kB → 332.61 kB(예산 367 kB 그대로, 여유 0.26 kB → 34.39 kB)
