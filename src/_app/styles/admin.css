@@ -19,11 +19,12 @@
   --gutter: 80px;
   --font-display: "Bodoni Moda Variable", "Noto Serif KR", "Times New Roman", serif;
   --font-body:
-    "Pretendard Variable", Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    "Pretendard Variable", pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+
   color-scheme: light;
 }
 
-@media (max-width: 1023px) {
+@media (width <= 1023px) {
   :root {
     --gutter: 20px;
   }
@@ -41,8 +42,8 @@ html {
   font-family: var(--font-body);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizelegibility;
+  text-size-adjust: 100%;
 }
 
 html[data-tone="dark"] {
@@ -110,7 +111,7 @@ table {
 
 /* 원본은 외곽선을 모두 지우지만(outline:none) 여기서는 키보드 초점을 늘 보여 줍니다. */
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid currentcolor;
   outline-offset: 4px;
 }
 

@@ -1,0 +1,31 @@
+# 운영 매뉴얼
+
+## 확인할 곳
+
+- 운영 화면 `https://dessert-land-ryushin01.vercel.app`, `/admin`, `/storybook/index.html`
+- GitHub Actions의 CI 실행 결과(`gh run list`), Vercel 배포 상태와 로그
+- Sentry(`NEXT_PUBLIC_SENTRY_DSN`을 켰을 때, 브라우저는 `/api/monitoring` 터널로 보냄)
+
+## 시나리오별 조치
+
+### 결제가 안 됨
+
+1. Stripe 세션 만들기가 실패(502·네트워크 오류)하면 앱이 내장 테스트 결제창(`POST /api/payments`)으로 바꾸고 `role="status"`로 알립니다. 화면이 비지는 않아야 합니다.
+2. `STRIPE_SECRET_KEY`가 테스트 키(`sk_test_`·`rk_test_`)인지 확인합니다. 운영 키는 코드가 거부합니다.
+3. 결제 뒤 장바구니가 비지 않았다면 다음 방문 때 `OrderSync`가 48시간 안의 주문을 조회해 반영합니다.
+
+### AI 추천이 "기본 추천 (AI 미사용)"으로만 나옴
+
+`ANTHROPIC_API_KEY` 누락, API 오류·거절·응답 잘림, 30초 시간 초과, 일일 호출 상한(서버 인스턴스당 300회) 초과 때 규칙 기반으로 대신합니다. 키와 `ANTHROPIC_MODEL`, Claude Console의 사용 한도를 확인합니다.
+
+### 어드민에 들어갈 수 없음
+
+데모가 꺼진 빌드(`NEXT_PUBLIC_DEMO=0`)는 `ADMIN_PASSWORD`(12자 이상)가 없으면 잠깁니다. 세션은 8시간 뒤 만료됩니다.
+
+### 이미지가 안 나옴(이미지 최적화 한도)
+
+`next/image` 변형 폭을 늘리면 Vercel 무료 플랜 한도에 닿을 수 있습니다. 같은 파일 이름으로 사진만 바꾸면 캐시(31일) 때문에 이전 사진이 보이므로 파일 이름도 바꿉니다.
+
+## 사후 정리
+
+원인과 조치를 `CHANGELOG.md`의 수정 항목에 남깁니다. 버그는 고치기 전에 실패하는 테스트를 먼저 넣습니다.

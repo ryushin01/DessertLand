@@ -10,7 +10,7 @@
   align-items: end;
 }
 
-@media (max-width: 767px) {
+@media (width <= 767px) {
   .filters {
     grid-template-columns: minmax(0, 1fr);
   }

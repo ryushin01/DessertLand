@@ -17,7 +17,7 @@
 }
 
 .slash line {
-  stroke: currentColor;
+  stroke: currentcolor;
   stroke-width: 1;
 }
 
@@ -74,7 +74,7 @@
   display: block;
   width: 30px;
   height: 30px;
-  border: 1px solid rgb(0 0 0 / 0.1);
+  border: 1px solid rgb(0 0 0 / 10%);
   border-radius: 50%;
   color: var(--ink);
   text-align: center;
@@ -142,7 +142,7 @@
 }
 
 .crumbs a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: currentcolor;
 }
 
 .crumbs [aria-current="page"] {

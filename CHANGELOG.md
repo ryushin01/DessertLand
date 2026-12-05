@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 1.3.5 - 2026-12-05
+
+- 추가: Husky + lint-staged. 커밋 전에 스테이징 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 실행(`prepare`가 설치, 실패해도 설치는 계속)
+- 추가: Stylelint(`stylelint-config-standard`)와 `pnpm lint:css`. `pnpm check static`(CI)에 포함. 기존 CSS의 형식 위반을 고침(미디어 쿼리 범위 표기, 색 투명도 표기 등, 중복 `.kpi` 규칙 병합). CSS 모듈 camelCase 클래스·키프레임 이름은 허용
+- 추가: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`·`DEPLOYMENT.md`·`RUNBOOK.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `docs/adr/001`, PR 템플릿
+- 변경: README CI 배지가 main 기준으로 보이게 함
+
 ## 1.3.4 - 2026-12-05
 
 - 보안: 개발 도구 하위 의존성의 취약 버전을 `pnpm-workspace.yaml`의 `overrides`로 올림 — cross-spawn 7.0.6 → 7.1.2(GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh), minimatch 10.2.6 → 11.0.8(GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4), glob 13.0.6·14.0.4 → 14.0.7(GHSA-qxr8-q827-836c), basic-ftp 5.3.1 → 6.2.6(GHSA-5pm8-86m8-9m6r), ws 8.22.1 → 8.23.1. 운영 의존성은 바뀌지 않음
