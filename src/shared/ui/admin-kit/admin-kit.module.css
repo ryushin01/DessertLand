@@ -113,7 +113,7 @@
   left: 0;
   bottom: 10px;
   height: 1px;
-  background: currentColor;
+  background: currentcolor;
 }
 
 .textButton::after {
@@ -406,7 +406,7 @@ select.input {
 }
 
 .dialog::backdrop {
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 60%);
 }
 
 @keyframes fadeIn {

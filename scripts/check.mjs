@@ -1,6 +1,6 @@
 // CI와 같은 검사를 한 번에 돌립니다. CI(.github/workflows/ci.yml)도 이 스크립트를 단계별로 부릅니다.
 //   pnpm check                     정적 검사 → 빌드 → 번들 예산 → E2E → Lighthouse (CI 전체와 같음)
-//   pnpm check static              typecheck · lint · lint:fsd · 단위 테스트와 커버리지
+//   pnpm check static              typecheck · lint · lint:fsd · lint:css · 단위 테스트와 커버리지
 //   pnpm check build size          빌드와 번들 예산
 //   pnpm check e2e -- --shard=1/2  E2E(Playwright에 넘길 인자는 -- 뒤에)
 //   pnpm check lhci                Lighthouse(먼저 build)
@@ -11,6 +11,7 @@ const STEPS = {
     ["typecheck"],
     ["lint"],
     ["lint:fsd"],
+    ["lint:css"],
     ["test:coverage"],
     // 커버리지 표: CI에서는 $GITHUB_STEP_SUMMARY, 로컬에서는 화면
     ["exec", "node", "scripts/coverage-summary.mjs"],

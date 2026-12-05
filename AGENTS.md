@@ -1,6 +1,6 @@
 # 디저트 랜드(Dessert Land) — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `CHANGELOG.md`에 있습니다. `next dev`의 자동 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로, 이 파일은 손으로 관리합니다.
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `CHANGELOG.md`에 있습니다. 운영 문서: `docs/ARCHITECTURE.md`·`DEPLOYMENT.md`·`RUNBOOK.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, 결정 기록 `docs/adr/`, 로드맵 `ROADMAP.md`, 보안 `SECURITY.md`. `next dev`의 자동 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로, 이 파일은 손으로 관리합니다.
 
 ## 1. 프로젝트 개요
 
@@ -26,15 +26,16 @@
 
 ## 4. 검사·테스트 명령
 
-| 명령                          | 내용                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm typecheck`              | `tsc --noEmit`                                                                 |
-| `pnpm lint` / `pnpm lint:fsd` | ESLint(jsx-a11y recommended) / FSD 구조(Steiger)                               |
-| `pnpm check`                  | CI와 같은 검사 전체(`scripts/check.mjs`). 단계만: `pnpm check static`·`build size`·`e2e -- --shard=1/2`·`lhci` |
-| `pnpm test` / `pnpm test:coverage` | 단위(Vitest + Testing Library) / 커버리지(`@vitest/coverage-v8`, 로직 계층 lib·model·api 80%, 전체는 기준선) |
-| `pnpm build`                  | `panda codegen` → Storybook을 `public/storybook`에 빌드 → 앱 빌드              |
-| `pnpm e2e`                    | 프로덕션 빌드 E2E와 axe, 오프라인·장애·시각 회귀 포함(먼저 `build`, 포트 4391·`E2E_PORT`) |
-| `pnpm size` / `pnpm lhci`     | 번들 예산(쇼핑몰 JS 367·CSS 21, 어드민 JS 210·CSS 54 kB, gzip) / Lighthouse(먼저 `build`) |
+| 명령                               | 내용                                                                                                           |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`                   | `tsc --noEmit`                                                                                                 |
+| `pnpm lint` / `pnpm lint:fsd`      | ESLint(jsx-a11y recommended) / FSD 구조(Steiger)                                                               |
+| `pnpm lint:css`                    | Stylelint(CSS, `stylelint.config.mjs`)                                                                         |
+| `pnpm check`                       | CI와 같은 검사 전체(`scripts/check.mjs`). 단계만: `pnpm check static`·`build size`·`e2e -- --shard=1/2`·`lhci` |
+| `pnpm test` / `pnpm test:coverage` | 단위(Vitest + Testing Library) / 커버리지(`@vitest/coverage-v8`, 로직 계층 lib·model·api 80%, 전체는 기준선)   |
+| `pnpm build`                       | `panda codegen` → Storybook을 `public/storybook`에 빌드 → 앱 빌드                                              |
+| `pnpm e2e`                         | 프로덕션 빌드 E2E와 axe, 오프라인·장애·시각 회귀 포함(먼저 `build`, 포트 4391·`E2E_PORT`)                      |
+| `pnpm size` / `pnpm lhci`          | 번들 예산(쇼핑몰 JS 367·CSS 21, 어드민 JS 210·CSS 54 kB, gzip) / Lighthouse(먼저 `build`)                      |
 
 - CI(`.github/workflows/ci.yml`)는 `pnpm check <단계>`를 부릅니다: 경로 필터(문서만이면 건너뜀) → static(타입·린트·FSD·커버리지, 표는 실행 요약) ∥ build+size → 빌드 결과를 받아 e2e 2샤드 ∥ lhci → 필수 검사 `check`. 실패할 때만 리포트·차이 이미지를 7일 보관합니다. Lighthouse는 `--upload.target=filesystem`.
 - 시각 회귀(`e2e/visual*.spec.ts`, 기준 이미지 `e2e/__screenshots__`)는 Linux에서만 비교합니다. 화면을 바꿨으면 CI 실패 결과물(`playwright-1`·`playwright-2`의 `test-results/**/*-actual.png`)로 기준 이미지를 바꿉니다(`docs/development.md` "시각 회귀").
@@ -44,7 +45,7 @@
 
 ## 5. 코드 스타일
 
-- ESLint(`eslint-config-next` + jsx-a11y recommended 전부). Prettier 설정(`.prettierrc.json`)은 `printWidth: 100`뿐이며, 표준과 다른 점: format 스크립트·CI 서식 검사는 없습니다.
+- ESLint(`eslint-config-next` + jsx-a11y recommended 전부). Prettier 설정(`.prettierrc.json`)은 `printWidth: 100`뿐이며, 표준과 다른 점: format 스크립트·CI 서식 검사는 없습니다. CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)은 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다.
 - TypeScript strict(`tsconfig.json`의 `"strict": true`, `noUncheckedIndexedAccess`)를 유지하고 `any`·`as` 단언·`@ts-ignore`를 피합니다. 외부 입력(API 요청, 추천 스트림, 브라우저 저장값)은 서버·검사 함수로 다시 확인합니다(예: 금액은 서버가 카탈로그로 다시 계산, `parseRecommendEvent`, `isSessionId`).
 - 접근성 기준은 WCAG 2.2와 KWCAG 2.2이며, 자동 검사는 `eslint-plugin-jsx-a11y`와 axe(Storybook·Playwright)로 합니다. 네이티브 요소 먼저(장바구니 서랍은 `<dialog>` `showModal`), 텍스트 대비 4.5:1, 모든 기능 키보드 가능·초점 표시, 조작 크기 24px 이상(권장 44), 오류 칸에만 `aria-invalid`와 `aria-errormessage`·`aria-describedby` 연결(무엇이 잘못됐고 어떻게 고치는지), 바뀌는 안내는 `role="status"`(`<output>`에는 `aria-live`를 다시 쓰지 않음). axe를 통과해도 새 UI는 KWCAG 항목을 직접 점검합니다.
 - 나라 이름은 `Intl.DisplayNames` 대신 고정 표(`entities/product/lib/country-names.ts`)에서 읽습니다(하이드레이션 불일치 방지). 사진을 바꿀 때는 이미지 캐시(31일) 때문에 파일 이름도 바꿉니다.

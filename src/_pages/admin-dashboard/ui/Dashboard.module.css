@@ -28,11 +28,8 @@
   display: grid;
   gap: 18px;
   align-content: start;
-  padding: 28px 20px 8px 0;
-}
-
-.kpi {
   position: relative;
+  padding: 28px 20px 8px 0;
 }
 
 /* 묶음 사이 구분: 세로선 대신 원본의 긴 사선(1px, 오른쪽 위 → 왼쪽 아래). 장식이라 생성 콘텐츠로만 그립니다. */
@@ -70,7 +67,7 @@
   line-height: 20px;
 }
 
-@media (max-width: 1023px) {
+@media (width <= 1023px) {
   .kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -222,7 +219,7 @@
   transition-duration: 1s;
 }
 
-@media (max-width: 1023px) {
+@media (width <= 1023px) {
   .collection {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -238,7 +235,7 @@
   gap: 80px;
 }
 
-@media (max-width: 1023px) {
+@media (width <= 1023px) {
   .twoCols {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -276,7 +273,7 @@
   color: var(--paper);
 }
 
-@media (max-width: 1023px) {
+@media (width <= 1023px) {
   .inverse {
     margin-bottom: -80px;
     padding-block: 80px;
