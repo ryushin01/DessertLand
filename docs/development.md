@@ -34,12 +34,12 @@
   - 새 바깥 서비스나 API를 더하면 여기에 핸들러를 더하고 `handlers/index.ts`의 묶음에 넣습니다.
 - 쓰는 곳:
 
-  | 쓰는 곳 | 방식 |
-  |---|---|
-  | Vitest | `vitest.setup.ts`가 `server`(`node.ts`)를 켭니다. 테스트에서 응답을 바꿀 때는 `server.use(http.post(…))`를 쓰고, `vi.stubGlobal("fetch")`는 쓰지 않습니다. |
-  | Storybook | `.storybook/preview.tsx`의 `mswLoader`가 켭니다. 스토리마다 `parameters.msw.handlers`로 바꿉니다. 워커는 `.storybook/public/mockServiceWorker.js`(앱과 함께 배포하면 `/storybook/` 범위)입니다. |
-  | Playwright | 두 번째 webServer(`E2E_MOCK_PORT`, 기본 E2E 포트 + 1)가 같은 빌드를 `E2E_MSW=1`로 띄웁니다. 이때 `src/instrumentation.ts`가 바깥 서비스 목업(`external.ts`)을 켜고, 목업 키(`sk_test_msw_mock` 등)로 Stripe·Claude가 켜진 흐름을 `e2e/mocked.spec.ts`가 봅니다. 실제 결제·유료 호출은 없습니다. |
-  | 어드민 공개 데모·오프라인 | 데모 빌드의 어드민 화면만 `browser.ts`를 지연 로딩해 워커(`public/admin/mockServiceWorker.js`, 범위 `/admin/`)를 띄웁니다. 시드 주문(`GET /api/admin/orders`)과 데모 환불(`POST /api/admin/refunds`)을 워커가 응답하고, 그 밖의 요청은 그대로 서버로 갑니다. |
+  | 쓰는 곳                   | 방식                                                                                                                                                                                                                                                                                            |
+  | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Vitest                    | `vitest.setup.ts`가 `server`(`node.ts`)를 켭니다. 테스트에서 응답을 바꿀 때는 `server.use(http.post(…))`를 쓰고, `vi.stubGlobal("fetch")`는 쓰지 않습니다.                                                                                                                                      |
+  | Storybook                 | `.storybook/preview.tsx`의 `mswLoader`가 켭니다. 스토리마다 `parameters.msw.handlers`로 바꿉니다. 워커는 `.storybook/public/mockServiceWorker.js`(앱과 함께 배포하면 `/storybook/` 범위)입니다.                                                                                                 |
+  | Playwright                | 두 번째 webServer(`E2E_MOCK_PORT`, 기본 E2E 포트 + 1)가 같은 빌드를 `E2E_MSW=1`로 띄웁니다. 이때 `src/instrumentation.ts`가 바깥 서비스 목업(`external.ts`)을 켜고, 목업 키(`sk_test_msw_mock` 등)로 Stripe·Claude가 켜진 흐름을 `e2e/mocked.spec.ts`가 봅니다. 실제 결제·유료 호출은 없습니다. |
+  | 어드민 공개 데모·오프라인 | 데모 빌드의 어드민 화면만 `browser.ts`를 지연 로딩해 워커(`public/admin/mockServiceWorker.js`, 범위 `/admin/`)를 띄웁니다. 시드 주문(`GET /api/admin/orders`)과 데모 환불(`POST /api/admin/refunds`)을 워커가 응답하고, 그 밖의 요청은 그대로 서버로 갑니다.                                    |
 
 - 범위:
   - 쇼핑몰 화면에는 워커를 띄우지 않습니다. 번들 예산 때문이고, 쇼핑몰의 오프라인 대체(내장 테스트 결제, 기본 추천)는 원래대로 서버 라우트가 맡습니다.
@@ -61,7 +61,7 @@
 
 ## 이미지 변형
 
-`next/image`는 너비·화질·형식마다 변형을 따로 만들고, Vercel 무료 플랜은 한 달 이미지 변환 수에 한도가 있습니다. 상품이 175종이라 기본 설정(너비 15단계 × 화질 2 × 형식 2)이면 한도를 넘을 수 있어 `next.config.ts`에서 줄였습니다.
+`next/image`는 너비·화질·형식마다 변형을 따로 만들고, 호스팅 무료 플랜(Vercel 등)은 한 달 이미지 변환 수에 한도가 있습니다(지금은 Cloudflare Workers라 변환 없이 원본을 냅니다). 상품이 175종이라 기본 설정(너비 15단계 × 화질 2 × 형식 2)이면 한도를 넘을 수 있어 `next.config.ts`에서 줄였습니다.
 
 - **너비:** `deviceSizes` 640·828·1080·1500, `imageSizes` 128·256·384. 원본이 1500px 이하라 더 큰 너비는 같은 그림을 따로 만들 뿐입니다. 단위 테스트(`image-size.test.ts`)가 모든 상품 사진이 1500px 이하인지 확인합니다.
 - **형식:** AVIF 하나만 만듭니다. AVIF를 못 받는 오래된 브라우저에는 Next가 JPEG로 바꿔 보냅니다. 목록에 없는 너비(예: 1920)는 400으로 거절합니다.
@@ -102,16 +102,16 @@
 
 ## 성능 측정
 
-- **Web Vitals:** `<SpeedInsights />`가 프로덕션의 실사용 수치를 Vercel로 보냅니다. Vercel 프로젝트의 Speed Insights에서 봅니다. 무료 범위는 팀 전체 30일 10,000건이고, 넘으면 수집이 일시 중지됩니다.
+- **Web Vitals:** Vercel 이전 판(v1.3.5까지)은 `<SpeedInsights />`로 실사용 수치를 Vercel에 보냈습니다. Cloudflare Workers 판(1.3.6~)은 보내지 않습니다.
 - **번들 분석:** `pnpm analyze`로 어떤 모듈이 어느 경로에 실리는지 봅니다.
 - **전송량 예산:** `e2e/performance-budget.spec.ts`가 첫 화면 HTML이 요구하는 JS의 압축 크기를 검사합니다. 프리페치로 나중에 받는 코드는 세지 않습니다.
 
-| 경로 | 측정값(JS, 1.0.0) | 예산 |
-|---|---|---|
-| `/ko` | 241KB | 250KB |
-| `/ko/shop` | 234KB | 245KB |
-| `/ko/shop/baklava` | 233KB | 245KB |
-| `/ko/checkout` | 192KB | 200KB |
+| 경로               | 측정값(JS, 1.0.0) | 예산  |
+| ------------------ | ----------------- | ----- |
+| `/ko`              | 241KB             | 250KB |
+| `/ko/shop`         | 234KB             | 245KB |
+| `/ko/shop/baklava` | 233KB             | 245KB |
+| `/ko/checkout`     | 192KB             | 200KB |
 
 0.8.0에서 예산을 10KB씩 올렸습니다. 모든 화면에 실리는 코드가 늘었기 때문입니다. 하이드레이션이 깨지지 않도록 나라 이름을 고정 표로 그리게 했고(0.6.1, 약 2.6KB), 주문 내역·결제 뒤 반영 코드가 들어갔습니다(0.8.0). 결제 뒤 반영 코드는 반영할 주문이 있을 때만 받습니다(`_app/state/OrderSync`). 상품별 맛 표는 커서 서버 공개 API(`entities/product/index.server.ts`)로만 내보내고, 상품 목록이 그 목록의 맛만 속성으로 받습니다.
 
@@ -123,18 +123,18 @@ GSAP은 `@/shared/lib/gsap`에서만 가져옵니다. `@/shared/lib/motion`이�
 
 ## 배포
 
-`main`에 머지하면 Vercel이 프로덕션에 자동 배포합니다. 도메인을 연결하면 `NEXT_PUBLIC_SITE_URL`을 설정합니다. 사이트맵, 대표 주소, 공유 이미지가 이 값을 씁니다.
+`main`에 머지한 뒤 로컬에서 `pnpm cf:deploy`로 Cloudflare Workers에 배포합니다(`docs/DEPLOYMENT.md`). 도메인을 연결하면 `NEXT_PUBLIC_SITE_URL`을 설정합니다. 사이트맵, 대표 주소, 공유 이미지가 이 값을 씁니다.
 
 ## 로고
 
 소프트아이스크림 아이콘(Google Noto Emoji, Apache 2.0)입니다. 머리글 로고(`src/shared/ui/logo/Logo.tsx`)와 README 제목은 같은 파일 `public/brand/logo.png`(128px, 바탕 없음)를 씁니다. 바꾸면 같은 그림으로 아래를 모두 맞추고, 머리글이 찍힌 README 화면(`pnpm screenshots`)을 다시 찍고 README 출처 표를 고칩니다.
 
-| 파일 | 쓰임 |
-|---|---|
-| `public/brand/logo.png` | 머리글 로고, README 제목 (128px, 바탕 없음) |
-| `public/favicon.ico` | 파비콘 (16·32·48px) |
-| `public/icon-192.png` | 큰 파비콘 (192px, 바탕 없음) |
-| `public/apple-touch-icon.png` | iPhone 홈 화면 아이콘 (180px, 코코아 바탕) |
+| 파일                          | 쓰임                                        |
+| ----------------------------- | ------------------------------------------- |
+| `public/brand/logo.png`       | 머리글 로고, README 제목 (128px, 바탕 없음) |
+| `public/favicon.ico`          | 파비콘 (16·32·48px)                         |
+| `public/icon-192.png`         | 큰 파비콘 (192px, 바탕 없음)                |
+| `public/apple-touch-icon.png` | iPhone 홈 화면 아이콘 (180px, 코코아 바탕)  |
 
 ## 구매와 결제
 
@@ -148,7 +148,7 @@ GSAP은 `@/shared/lib/gsap`에서만 가져옵니다. `@/shared/lib/motion`이�
 
 ```bash
 cp .env.example .env.local                                 # 로컬
-pnpm dlx vercel env add STRIPE_SECRET_KEY production       # Vercel
+pnpm exec wrangler secret put STRIPE_SECRET_KEY       # Cloudflare Workers
 ```
 
 테스트 카드는 `4242 4242 4242 4242`, 미래의 만료일, 아무 CVC입니다. 결제 수단은 카드로 제한하고 자동 환율(Adaptive Pricing)은 꺼서, 사이트에 표시한 통화와 금액을 그대로 청구합니다. 결제 화면의 이름은 샌드박스 계정 이름 대신 세션의 `branding_settings.display_name`으로 지정합니다. 흐름은 다음과 같습니다.
@@ -204,14 +204,14 @@ pnpm dlx vercel env add STRIPE_SECRET_KEY production       # Vercel
 
 포트폴리오 데모라 외부 서비스가 끊겨도 화면이 비면 안 됩니다.
 
-| 외부 의존 | 끊겼을 때 |
-| --- | --- |
+| 외부 의존                            | 끊겼을 때                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stripe Checkout(`STRIPE_SECRET_KEY`) | 키가 없으면 처음부터, 세션 만들기가 실패(서버 502·네트워크 오류)하면 그 자리에서 내장 테스트 결제창으로 바꾸고 `role="status"`로 알림. 서버는 Stripe를 8초만 기다리고 한 번만 다시 시도함(SDK 기본 80초·2번이면 최대 4분 멈춤). 완료 화면은 "결제를 확인하지 못했습니다", 주문 내역은 "잠시 확인할 수 없음" |
-| 어드민(`NEXT_PUBLIC_DEMO`) | 값이 없으면 공개 데모가 켜져 `.env` 없이도 "관리자로 둘러보기"로 모든 화면을 봄. `0`이면 꺼지고 `ADMIN_PASSWORD`로만 들어감 |
-| Claude API(`ANTHROPIC_API_KEY`) | 키가 없거나 호출이 실패·시간 초과(30초)면 규칙 기반 기본 추천("기본 추천 (AI 미사용)") |
-| 글꼴 | Exo 2(영문·숫자)는 `next/font/local`, 한중일 글꼴은 Fontsource 파일을 설치 때 `public/fonts/cjk/`로 복사, 하다 바탕은 저장소 파일 |
-| 사진·아이콘 | 모두 `public/`의 파일 |
-| Sentry·Speed Insights | DSN이 없으면 Sentry를 싣지 않고, 전송 실패는 조용히 넘어감 |
+| 어드민(`NEXT_PUBLIC_DEMO`)           | 값이 없으면 공개 데모가 켜져 `.env` 없이도 "관리자로 둘러보기"로 모든 화면을 봄. `0`이면 꺼지고 `ADMIN_PASSWORD`로만 들어감                                                                                                                                                                                 |
+| Claude API(`ANTHROPIC_API_KEY`)      | 키가 없거나 호출이 실패·시간 초과(30초)면 규칙 기반 기본 추천("기본 추천 (AI 미사용)")                                                                                                                                                                                                                      |
+| 글꼴                                 | Exo 2(영문·숫자)는 `next/font/local`, 한중일 글꼴은 Fontsource 파일을 설치 때 `public/fonts/cjk/`로 복사, 하다 바탕은 저장소 파일                                                                                                                                                                           |
+| 사진·아이콘                          | 모두 `public/`의 파일                                                                                                                                                                                                                                                                                       |
+| Sentry·Speed Insights                | DSN이 없으면 Sentry를 싣지 않고, 전송 실패는 조용히 넘어감                                                                                                                                                                                                                                                  |
 
 ## 접근성 메모
 
@@ -243,13 +243,13 @@ pnpm dlx vercel env add STRIPE_SECRET_KEY production       # Vercel
 
 브라우저에서 화면을 그리기 전에 모니터링을 켜고, Sentry와 web-vitals는 나중에 따로 받습니다. Sentry는 페이지를 다 받은 뒤(load) 브라우저가 한가할 때 받고, load가 10초 안에 오지 않으면 그때 바로 받습니다.
 
-| 환경 변수 | 내용 |
-| --- | --- |
+| 환경 변수                | 내용                                                                                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_SENTRY_DSN` | 있으면 브라우저와 서버에서 처리하지 못한 오류, 나쁜(poor) Web Vitals를 Sentry로 보냅니다. 없으면 Sentry를 번들에 넣지 않고, 개발 모드에서 Web Vitals를 콘솔에만 찍습니다 |
 
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리 문자열, 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록은 모으지 않습니다. 오류에 붙는 콜백 인수, Error가 아닌 일반 객체로 거부된 Promise의 필드 값(`extra.__serialized__`), 주소의 `#` 뒤도 보내기 전에 지웁니다. Sentry를 받기 전에 난 오류는 모아 두었다가 처리되지 않은 오류로 보냅니다.
 - 쓰는 함수만 `sentry.ts`에서 다시 내보내 약 31 kB(gzip)로 받습니다. 모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB가 됩니다.
-- 실제 방문자의 속도는 Vercel Speed Insights로도 봅니다. 로컬 Lighthouse에서는 이 스크립트가 404라 권장 사항이 96점으로 나옵니다.
+- Lighthouse는 로컬 빌드로 잽니다.
 - **중계 경로:** 브라우저는 Sentry로 직접 보내지 않고 같은 사이트의 `POST /api/monitoring`으로 보냅니다(`tunnel`). CSP의 `connect-src 'self'`를 넓히지 않아도 되고 광고 차단기에도 덜 막힙니다. 중계는 묶음 머리글의 DSN이 이 사이트의 DSN과 같을 때만 넘기고, 256KB를 넘는 묶음은 거절하며(Content-Length가 없어도 바이트 수를 세며 읽다가 넘으면 멈춤), 접속자마다 1분에 60번까지 받습니다. DSN이 없으면 404로 답합니다.
 - **서버 오류:** `src/instrumentation.ts`의 `onRequestError`가 화면 렌더링·API 라우트에서 처리하지 못한 오류를 Sentry로 보냅니다(`_app/monitoring/server.ts`). SDK 없이 envelope를 직접 만들고, 경로는 쿼리 없이 보내며 헤더·쿠키는 넣지 않습니다. 보내기는 2초까지만 기다립니다.
 - **오류 화면:** 화면을 그리다 오류가 나면 `app/[locale]/error.tsx`(`_app/layouts/RouteError.tsx`)가 404 화면과 같은 배치로 다시 시도·홈으로 버튼을 보여 주고, 오류를 Sentry로 보냅니다.
@@ -260,4 +260,4 @@ pnpm dlx vercel env add STRIPE_SECRET_KEY production       # Vercel
 
 ## PR 미리보기 배포
 
-Vercel의 하루 배포 한도를 아끼려고 PR 미리보기 배포를 껐습니다(`vercel.json`의 `git.deploymentEnabled`). `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 그 브랜치를 `deploymentEnabled`에 잠시 넣습니다.
+PR 미리보기 배포는 없습니다. `main`에 머지한 뒤 운영으로 배포하고, PR에서는 CI 검사만 돕니다.

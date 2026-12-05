@@ -2,8 +2,8 @@
 
 ## 확인할 곳
 
-- 운영 화면 `https://dessert-land-ryushin01.vercel.app`, `/admin`, `/storybook/index.html`
-- GitHub Actions의 CI 실행 결과(`gh run list`), Vercel 배포 상태와 로그
+- 운영 화면 `https://dessert-land-ryushin01.ryushin01.workers.dev`, `/admin`, `/storybook/index.html`
+- GitHub Actions의 CI 실행 결과(`gh run list`), Cloudflare Workers 배포 상태와 로그(`npx wrangler deployments list`, `npx wrangler tail`)
 - Sentry(`NEXT_PUBLIC_SENTRY_DSN`을 켰을 때, 브라우저는 `/api/monitoring` 터널로 보냄)
 
 ## 시나리오별 조치
@@ -24,7 +24,7 @@
 
 ### 이미지가 안 나옴(이미지 최적화 한도)
 
-`next/image` 변형 폭을 늘리면 Vercel 무료 플랜 한도에 닿을 수 있습니다. 같은 파일 이름으로 사진만 바꾸면 캐시(31일) 때문에 이전 사진이 보이므로 파일 이름도 바꿉니다.
+`next/image` 변형 폭을 늘리면 호스팅 무료 한도(Workers에는 이미지 변환 서비스가 없어 원본 그대로 냅니다)를 넘길 수 있습니다. 같은 파일 이름으로 사진만 바꾸면 캐시(31일) 때문에 이전 사진이 보이므로 파일 이름도 바꿉니다.
 
 ## 사후 정리
 

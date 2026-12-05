@@ -5,7 +5,7 @@
 | Stripe Checkout(테스트 모드)    | 결제 세션, 주문 조회, 환불                 | `STRIPE_SECRET_KEY`(테스트 키만)       | 내장 테스트 결제창(`POST /api/payments`) |
 | Claude API(`@anthropic-ai/sdk`) | AI 디저트 추천(구조화 출력, 프롬프트 캐시) | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | 규칙 기반 기본 추천                      |
 | Sentry                          | 브라우저 오류 수집                         | `NEXT_PUBLIC_SENTRY_DSN`               | 번들에 넣지 않음                         |
-| Vercel                          | 호스팅, Speed Insights                     | 없음                                   | -                                        |
+| Cloudflare Workers              | 호스팅                                     | 없음                                   | -                                        |
 
 - Stripe 세션 메타데이터에 `app: "dessert-land"`를 남기고, 결제 확인과 주문 조회는 이 표시가 있는 세션만 받습니다(샌드박스를 다른 프로젝트와 함께 쓰기 때문).
 - 결제 수단은 카드로 제한하고 자동 환율(Adaptive Pricing)은 꺼서 표시한 통화·금액 그대로 청구합니다.

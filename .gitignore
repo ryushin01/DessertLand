@@ -19,4 +19,6 @@ next-env.d.ts
 .idea/
 .vercel/
 .vercel
+.open-next/
+.wrangler/
 .lighthouseci

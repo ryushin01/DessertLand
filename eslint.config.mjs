@@ -9,6 +9,9 @@ const config = [
     ignores: [
       "styled-system/**",
       ".next/**",
+      // OpenNext(Cloudflare) 빌드 결과와 wrangler 임시 폴더
+      ".open-next/**",
+      ".wrangler/**",
       "storybook-static/**",
       "public/storybook/**",
       "playwright-report/**",

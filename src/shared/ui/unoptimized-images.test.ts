@@ -13,7 +13,7 @@ function collect(dir: string, found: string[] = []): string[] {
 }
 
 describe("운영 이미지", () => {
-  // Vercel 무료 플랜의 이미지 변환 한도를 넘으면 /_next/image가 402를 돌려 그림이 깨집니다.
+  // 이미지 변환(/_next/image)은 호스팅 무료 한도를 넘으면 그림이 깨지고 Workers에는 변환 서비스도 없습니다.
   // 사진은 미리 줄인 파일이라 원본을 그대로 보냅니다(`unoptimized`).
   it("모든 next/image 그림은 변환 없이 원본 파일을 그대로 씁니다", () => {
     const missing: string[] = [];

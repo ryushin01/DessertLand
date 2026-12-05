@@ -37,9 +37,12 @@ export function createRateLimiter(limit: number, windowMs: number): RateLimiter 
   };
 }
 
-/** Vercel이 설정하는 헤더를 우선합니다. 알 수 없으면 한 묶음으로 셉니다. */
+/** Cloudflare가 덮어쓰는 `cf-connecting-ip`를 우선하고, Vercel 등은 `x-real-ip`를 씁니다. 알 수 없으면 한 묶음으로 셉니다. */
 export function clientKey(headers: Headers): string {
   return (
-    headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
+    headers.get("cf-connecting-ip") ??
+    headers.get("x-real-ip") ??
+    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    "unknown"
   );
 }

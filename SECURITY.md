@@ -13,7 +13,7 @@
 
 - `.env.local`은 커밋하지 않습니다. 이름만 `.env.example`에 둡니다.
 - 서버 전용: `STRIPE_SECRET_KEY`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ADMIN_PASSWORD`. 공개 값: `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_DEMO`, `NEXT_PUBLIC_SITE_URL`.
-- 운영 값은 Vercel 환경 변수에만 둡니다.
+- 운영 값은 배포 환경의 비밀값(Cloudflare `wrangler secret`, Vercel 환경 변수)에만 둡니다.
 - Stripe는 **테스트 키만** 받습니다. `stripe.server.ts`가 운영 키(`sk_live_` 등)를 거부하므로 실제 청구가 일어나지 않습니다.
 
 ## 인증과 서버 검증
