@@ -6,11 +6,11 @@
 
 - 전 세계 디저트를 10개 언어(한국어 기본, 영·일·중·프·이·스·독·포·튀르키예어)로 소개하고 판매하는 글로벌 쇼핑몰입니다. 별도 백엔드 없는 데모 프로젝트로, 결제는 실제 청구가 없는 테스트 결제입니다.
 - 화면 축: 쇼핑몰(웹), 어드민(웹, `/admin`)
-- 운영: https://dessert-land-ryushin01.vercel.app · 어드민: `/admin`(공개 데모 "관리자로 둘러보기") · Storybook: `/storybook/index.html` · 테스트 카드 `4242 4242 4242 4242`, 미래 만료일, 아무 CVC
+- 운영: https://dessert-land-ryushin01.ryushin01.workers.dev · 어드민: `/admin`(공개 데모 "관리자로 둘러보기") · Storybook: `/storybook/index.html` · 테스트 카드 `4242 4242 4242 4242`, 미래 만료일, 아무 CVC
 
 ## 2. 기술 스택과 구조
 
-- Next.js 16(App Router), React 19, TypeScript 5.9, Panda CSS(쇼핑몰)·CSS Modules(어드민), zod, MSW(API 목업, `src/_app/mocks`), jotai, Wretch(HTTP, `shared/api`), next-intl, Stripe Checkout(테스트 모드), Claude API(`@anthropic-ai/sdk`, AI 추천), GSAP·Lenis·OGL, Sentry(DSN이 있을 때만), Vercel Speed Insights, Storybook 10
+- Next.js 16(App Router), React 19, TypeScript 5.9, Panda CSS(쇼핑몰)·CSS Modules(어드민), zod, MSW(API 목업, `src/_app/mocks`), jotai, Wretch(HTTP, `shared/api`), next-intl, Stripe Checkout(테스트 모드), Claude API(`@anthropic-ai/sdk`, AI 추천), GSAP·Lenis·OGL, Sentry(DSN이 있을 때만), Storybook 10
 - Feature-Sliced Design: `_app → _pages → widgets → features → entities → shared` 순서로 위 층은 아래 층만 가져옵니다. 같은 층끼리는 가져오지 않고(필요하면 `entities/<대상>/@x/<소비자>.ts`), 슬라이스는 `index.ts`(서버 전용은 `index.server.ts`)로만 가져옵니다. Steiger(`pnpm lint:fsd`, `steiger.config.ts`)가 검사합니다.
 - `src/app/[locale]/`의 라우트 파일은 `_pages`·`_app`을 다시 내보내기만 합니다. `src/proxy.ts`는 언어 라우팅입니다. 한 곳에서만 쓰는 코드는 그 슬라이스에 두고, 두 곳 이상에서 쓰면 `features`·`widgets`로 올립니다.
 - GSAP은 `@/shared/lib/gsap`에서만 가져옵니다(움직임 상태 `@/shared/lib/motion`을 쓰는 곳에 GSAP이 실리지 않게).
@@ -66,7 +66,7 @@
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `dessert-land`. `main`에 병합하면 자동 배포되고, 다른 브랜치와 PR 미리보기는 끕니다(`vercel.json`의 `git.deploymentEnabled`).
+- Cloudflare Workers `dessert-land-ryushin01`(`@opennextjs/cloudflare`, `wrangler.jsonc`·`open-next.config.ts`). `main`에 병합한 뒤 로컬에서 `pnpm cf:deploy`(OAuth `wrangler login`)로 배포합니다. Workers 무료 한도(요청당 CPU 10ms 등)는 `docs/DEPLOYMENT.md`. Vercel(`dessert-land`)은 2026-12-06 팀 일시 중지로 떠났고, 되돌리는 방법도 같은 문서에 있습니다.
 - 데모: 운영 주소가 곧 데모이며(운영 환경 변수 `NEXT_PUBLIC_DEMO=1`) 쇼핑몰은 로그인이 없고, 어드민은 "관리자로 둘러보기"로 들어갑니다(고친 값은 이 브라우저에만, 자세한 구조는 `docs/development.md` "어드민"). Stripe 테스트 키가 있으면 Stripe Checkout, 없으면 내장 테스트 결제창을 씁니다. 주문은 서버에 저장하지 않고 브라우저에만 남깁니다(최근 20건).
 - 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `DessertLand v1.0.0 고도화 계획.md`에 진행 기록, 소개가 바뀌면 프로필 `ryushin01/ryushin01` README 표 갱신.
@@ -79,7 +79,7 @@
 - 사진은 Unsplash License 무료 사진과 Wikimedia Commons 자유 라이선스(CC0, 퍼블릭 도메인, CC BY, CC BY-SA)만 쓰고, 출처는 README '출처'와 `docs/credits.md`에 둡니다(`photo-credits.test.ts`가 확인). Flaticon UIcons 출처 링크는 바닥글에 둡니다.
 - 지원 언어는 10개 이내로 유지합니다.
 - 상태(CI·배포·릴리스·주소)는 명령 결과(`gh run`, `curl` 등)로 확인한 것만 말합니다.
-- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`의 CSP 포함, `vercel.json`, 워크플로) 변경, 외부 CDN·글꼴 서버 추가.
+- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`의 CSP 포함, `wrangler.jsonc`, 워크플로) 변경, 외부 CDN·글꼴 서버 추가.
 - 절대 금지: 비밀값(Stripe·Anthropic 키)을 `NEXT_PUBLIC_*`에 넣기, `.env*` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main`에 직접 푸시.
 
 ## 9. 공통 규칙
@@ -90,7 +90,7 @@
 - 허락을 묻지 않고 끝까지 진행한 뒤 결과를 한 번에 보고합니다. 비용·비밀값 생성·디자인 결정·되돌리기 어려운 일·다른 조직 저장소에 공개로 글 올리기는 진행 전에 보고하고 결정을 받습니다.
 - 사용자의 진행 중인 작업을 보호합니다. 로컬에 커밋하지 않은 변경이나 원격에 없는 브랜치가 있으면 `git worktree add`로 따로 작업하고 끝나면 지웁니다.
 - 기여자는 ryushin01만 남깁니다(커밋 작성자·`Co-Authored-By`·Actions·Dependabot 규칙은 6절).
-- Vercel은 Hobby 요금제로 계정 전체 하루 100회 배포 한도가 있습니다. 배포가 많은 날은 버전 단위로 묶고, 한도에 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다. 사용자가 배포일을 정하면 그 전에는 PR만 올려 둡니다.
+- 배포는 Cloudflare Workers(무료)입니다. 사용자가 배포일을 정하면 그 전에는 PR만 올려 둡니다.
 - 공개 데모에 실제 DB 접속 정보·유료 API 키·로컬 `.env` 값을 넣지 않고, 데모 모드가 꺼지면 원래 동작이 그대로여야 합니다.
 - 병합 뒤 릴리스·백업·보관함 기록·프로필 README 갱신은 7절을 따릅니다.
 - 다른 세션에 보내는 공지는 ryushin01 그룹 세션에만 보냅니다.

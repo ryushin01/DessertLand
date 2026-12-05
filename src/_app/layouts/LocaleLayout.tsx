@@ -2,7 +2,6 @@ import "@/_app/styles/global.css";
 // 한국어 본문: 하다 바탕 중 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦). 한글이 없는 언어에서는 받지 않습니다.
 import "@/_app/styles/fonts/hada-batang.css";
 
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
@@ -127,7 +126,6 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             <SiteFooter />
             <CartDrawer />
             <Grain />
-            <SpeedInsights />
           </AppProviders>
         </NextIntlClientProvider>
         {locale === "ko" ? <RestFonts href="/fonts/hada-batang-rest.css" /> : null}

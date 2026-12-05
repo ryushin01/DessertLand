@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dessert-land-ryushin01",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // html_handling none: Storybook의 /storybook/index.html을 /storybook/ 으로 되돌리지 않고 그대로 냅니다(Next 리디렉션과 무한 반복 방지).
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "html_handling": "none" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "dessert-land-ryushin01" }],
+  "observability": { "enabled": false }
+}

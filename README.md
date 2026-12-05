@@ -1,12 +1,12 @@
 # <img src="public/brand/logo.png" alt="" width="40" align="top"> 디저트 랜드 (Dessert Land)
 
 [![CI](https://github.com/ryushin01/DessertLand/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/DessertLand/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.3.5-e41313)
+![version](https://img.shields.io/badge/version-1.3.6-e41313)
 ![languages](https://img.shields.io/badge/languages-10-f2b267)
 
 디저트 랜드는 **전 세계의 디저트**가 모인 달콤한 나라를 콘셉트로, 디저트를 소개하고 판매하는 글로벌 쇼핑몰입니다. 한국어를 기본으로 **영어, 일본어, 중국어, 프랑스어, 이탈리아어, 스페인어, 독일어, 포르투갈어, 튀르키예어까지 10개 언어**를 지원합니다.
 
-**[데모 바로 보기](https://dessert-land-ryushin01.vercel.app)** · **[어드민 데모](https://dessert-land-ryushin01.vercel.app/admin)** · **[디자인 시스템(Storybook)](https://dessert-land-ryushin01.vercel.app/storybook/index.html)** · 결제는 테스트 카드 `4242 4242 4242 4242`, 미래의 만료일, 아무 CVC로 해 볼 수 있고 실제 청구는 없습니다.
+**[데모 바로 보기](https://dessert-land-ryushin01.ryushin01.workers.dev)** · **[어드민 데모](https://dessert-land-ryushin01.ryushin01.workers.dev/admin)** · **[디자인 시스템(Storybook)](https://dessert-land-ryushin01.ryushin01.workers.dev/storybook/index.html)** · 결제는 테스트 카드 `4242 4242 4242 4242`, 미래의 만료일, 아무 CVC로 해 볼 수 있고 실제 청구는 없습니다.
 
 > **프로젝트 상태:** 별도 백엔드 없이 동작하는 **데모 프로젝트**입니다. 상품 정보와 가격은 예시 값이고, 환율은 고정값이며, 결제는 **실제 청구가 없는 테스트 결제**이며 배송도 이루어지지 않습니다. Stripe 테스트 키가 있으면 Stripe 화면에서 카드 정보를 입력하고, 없으면 카드 정보를 받지 않는 내장 테스트 결제창을 씁니다. 운영 키는 코드에서 거부합니다.
 
@@ -40,7 +40,7 @@
 
 ## 어드민(관리자 화면)
 
-**[어드민 데모](https://dessert-land-ryushin01.vercel.app/admin)** — 들어가기 화면에서 **"관리자로 둘러보기"**를 누르면 됩니다(공개 데모, 비밀번호 없음).
+**[어드민 데모](https://dessert-land-ryushin01.ryushin01.workers.dev/admin)** — 들어가기 화면에서 **"관리자로 둘러보기"**를 누르면 됩니다(공개 데모, 비밀번호 없음).
 
 | 들어가기                                                                                                              | 대시보드                                                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,7 +56,7 @@
 
 **들어가는 방법**
 
-1. https://dessert-land-ryushin01.vercel.app/admin 을 엽니다(들어가기 화면으로 넘어갑니다).
+1. https://dessert-land-ryushin01.ryushin01.workers.dev/admin 을 엽니다(들어가기 화면으로 넘어갑니다).
 2. **관리자로 둘러보기**를 누르면 대시보드로 갑니다. 화면 위쪽 **데모 데이터 초기화**로 언제든 처음 상태로 돌아갑니다.
 
 **되는 것**
@@ -114,7 +114,7 @@
 | AI         | Claude API (`@anthropic-ai/sdk`)                                                                                  |
 | 모션       | GSAP(ScrollTrigger), Lenis, OGL(WebGL)                                                                            |
 | 품질       | ESLint(jsx-a11y), Steiger, Vitest, Testing Library, MSW, Storybook 10, Playwright, axe, size-limit, Lighthouse CI |
-| 모니터링   | Sentry(DSN이 있을 때만, 같은 사이트 중계·서버 오류 포함), web-vitals, Vercel Speed Insights                       |
+| 모니터링   | Sentry(DSN이 있을 때만, 같은 사이트 중계·서버 오류 포함), web-vitals                                              |
 | 구조       | Feature-Sliced Design                                                                                             |
 
 ## 시작하기

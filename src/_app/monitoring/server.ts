@@ -40,7 +40,7 @@ export function buildServerEvent(
     timestamp: Date.now() / 1000,
     platform: "node",
     level: "error",
-    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
+    environment: process.env.NODE_ENV,
     release: process.env.NEXT_PUBLIC_RELEASE,
     exception: {
       values: [

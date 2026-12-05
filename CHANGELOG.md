@@ -1,5 +1,12 @@
 # 변경 기록
 
+## 1.3.6 - 2026-12-06
+
+- 배포: Vercel 팀(Hobby)이 무료 사용량 초과로 2027-01-05까지 일시 중지되어 호스팅을 Cloudflare Workers(무료)로 옮김. 새 운영 주소 https://dessert-land-ryushin01.ryushin01.workers.dev (Worker `dessert-land-ryushin01`). `@opennextjs/cloudflare`로 Next.js를 Worker로 묶고, `wrangler.jsonc`·`open-next.config.ts`·`public/_headers`를 추가, `vercel.json`을 제거. 배포는 로컬 `pnpm cf:deploy`(OAuth). 서버 코드(API·미들웨어·서버 액션)와 데모 모드는 그대로
+- 변경: 사이트 기본 주소(`site.ts`)와 문서·README의 `*.vercel.app` 주소를 새 주소로 바꿈. 클라이언트 IP는 Cloudflare의 `cf-connecting-ip`를 먼저 읽음(제한 횟수 세기)
+- 변경: Vercel 전용 `@vercel/speed-insights`를 제거하고 CSP에서 `vercel.live` 출처를 닫음. 모니터링 환경 이름의 `VERCEL_ENV` 참조 제거
+- 문서: `docs/DEPLOYMENT.md`에 Workers 배포 절차·무료 한도와 Vercel로 되돌리는 방법(마지막 Vercel 판 `v1.3.5`) 추가, README·AGENTS.md·RUNBOOK·development·INTEGRATION·SECURITY의 Vercel 설명을 새 방식으로 고침
+
 ## 1.3.5 - 2026-12-05
 
 - 추가: Husky + lint-staged. 커밋 전에 스테이징 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 실행(`prepare`가 설치, 실패해도 설치는 계속)

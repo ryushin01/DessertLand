@@ -2,12 +2,14 @@
 
 ## 환경
 
-| 환경 | 주소                                      | 비고                                                       |
-| ---- | ----------------------------------------- | ---------------------------------------------------------- |
-| 운영 | https://dessert-land-ryushin01.vercel.app | Vercel, 어드민 `/admin`, Storybook `/storybook/index.html` |
-| 로컬 | http://localhost:3000                     | `pnpm dev`                                                 |
+| 환경 | 주소                                                 | 비고                                                                         |
+| ---- | ---------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 운영 | https://dessert-land-ryushin01.ryushin01.workers.dev | Cloudflare Workers(무료), 어드민 `/admin`, Storybook `/storybook/index.html` |
+| 로컬 | http://localhost:3000                                | `pnpm dev`                                                                   |
 
-`vercel.json`의 `git.deploymentEnabled`로 `main`만 배포하고 PR 미리보기는 끕니다. `main`에 병합하면 Vercel이 운영에 자동 배포합니다.
+2026-12-06 Vercel 팀(Hobby)이 무료 사용량 초과로 일시 중지되어(2027-01-05까지) Cloudflare Workers로 옮겼습니다(v1.3.6). `@opennextjs/cloudflare`가 Next.js 앱을 Worker 하나(정적 자산 + 서버 코드)로 묶습니다. 설정은 `wrangler.jsonc`(Worker 이름·자산·`nodejs_compat`), `open-next.config.ts`(미리 만든 페이지를 정적 자산 캐시로 읽음, R2·KV 없음), `public/_headers`(정적 파일 응답 헤더)입니다. 보안 헤더(CSP 등)는 `next.config.ts`가 Worker 응답에 붙입니다.
+
+Workers 무료 한도: 요청 하루 10만, 요청당 CPU 10ms, 메모리 128MB, 정적 자산 파일 2만 개. 넘으면 오류(1102 등)로 실패할 뿐 자동 과금은 없습니다. v1.3.6 배포본은 주요 화면과 API(추천·결제·어드민 세션)가 반복 요청에서도 200이었습니다.
 
 ## 환경 변수(이름만)
 
@@ -21,12 +23,18 @@
 
 ## 배포 절차
 
-1. PR을 병합하면 Vercel이 `main`을 배포합니다.
-2. 병합 커밋의 배포가 READY인지, 운영 주소와 `/admin`, `/storybook/index.html`이 200인지 확인합니다.
-3. 태그·GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 절)를 만듭니다.
+1. PR을 병합하고 최신 `main`을 받습니다.
+2. 이 Mac에서 `pnpm cf:deploy`(= `opennextjs-cloudflare build` → `deploy`)를 돌립니다. `wrangler login`(OAuth)이 되어 있어야 하고, 첫 배포 때 Worker가 만들어집니다. 시크릿은 쓰지 않습니다(없으면 내장 테스트 결제·기본 추천으로 동작).
+3. 운영 주소와 `/admin`, `/storybook/index.html`이 200이고 보안 헤더가 붙는지 확인합니다.
+4. 태그·GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 절)를 만듭니다.
 
-Vercel Hobby는 계정 전체 하루 100회 배포 한도가 있습니다. 걸리면 병합·릴리스까지만 하고 다음 날 반영합니다.
+CI(GitHub Actions)는 검사만 합니다. Workers 배포는 로컬에서만 합니다(저장소 시크릿의 토큰이 Pages 편집 권한뿐).
 
 ## 되돌리기
 
-Vercel 대시보드에서 이전 배포를 운영으로 승격(Promote)하거나, 문제를 되돌리는 PR을 병합합니다. 서버에 저장하는 데이터가 없어 데이터 복구는 필요 없습니다.
+- Workers에서 문제가 생기면 `npx wrangler rollback`으로 이전 버전으로 되돌리거나, 문제를 되돌리는 PR을 병합한 뒤 다시 배포합니다. 서버에 저장하는 데이터가 없어 데이터 복구는 필요 없습니다.
+- **Vercel로 되돌리기(2027-01-05 이후, 팀 중지가 풀린 뒤):** 마지막 Vercel 판은 태그 `v1.3.5`입니다. 서버 코드는 그대로 남아 있어 코드 변경 없이 같은 앱이 Vercel에서도 돕니다.
+  1. `vercel.json`을 되살립니다: `{"$schema": "https://openapi.vercel.sh/vercel.json", "git": {"deploymentEnabled": {"**": false, "main": true}}}`
+  2. `@vercel/speed-insights`를 다시 쓰려면 `pnpm add @vercel/speed-insights`, `LocaleLayout`에 `<SpeedInsights />`를 되돌리고 CSP에 `https://vercel.live`를 다시 엽니다(`git show v1.3.5:next.config.ts`).
+  3. Vercel 프로젝트 `dessert-land`(팀 `ryushin0s-projects`)의 Git 연결과 환경 변수(`NEXT_PUBLIC_DEMO` 등)를 확인하고 `main`을 배포합니다.
+  4. `NEXT_PUBLIC_SITE_URL`을 지우거나 `src/shared/config/site.ts`의 기본 주소를 `https://dessert-land-ryushin01.vercel.app`로 되돌립니다. Cloudflare Worker는 `npx wrangler delete --name dessert-land-ryushin01`로 지웁니다.

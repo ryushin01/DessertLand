@@ -18,5 +18,5 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   // storybook: 앱과 함께 배포한 Storybook은 언어 주소로 보내지 않습니다.
-  matcher: ["/((?!api|_next|_vercel|storybook|.*\\..*).*)"],
+  matcher: ["/((?!api|_next|storybook|.*\\..*).*)"],
 };
