@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 1.3.8 - 2026-12-06
+
+- 보안: 오버라이드로 minimatch 11.0.10(공유 패턴 캐시의 프로토타입 키 우회, 2026-12-05 경고), terser 5.51.3(입력 소스맵 sourcesContent 노출)으로 올림(개발 도구 경로)
+- 의존성: Dependabot 갱신을 같은 내용으로 반영 — `@testing-library/jest-dom` ^7.0.1 → ^8.0.0
+
 ## 1.3.7 - 2026-12-06
 
 - 배포: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm cf:deploy`로 Worker `dessert-land-ryushin01`에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 올리는 방법도 그대로 둠
