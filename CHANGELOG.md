@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 1.3.12 - 2026-12-07
+
+- 의존성: Dependabot 마이너·패치 묶음 14개를 같은 내용으로 반영(@anthropic-ai/sdk 1.13, @sentry/browser 11.17, lenis 1.3.28, next-intl 4.16, stripe 23.2, @pandacss 2.6, storybook·@storybook/* 10.6.8, @testing-library/user-event 14.6.13, vitest·@vitest/coverage-v8 5.1.1). 잠금 파일은 범위 안의 최신 패치로 해결됨
+
 ## 1.3.11 - 2026-12-07
 
 - 변경: 폰트 처방전 10차 — 어드민 한글을 Noto Serif KR(Google·Adobe, SIL OFL 1.1)로 바꿈. 제목·본문 모두 한글 완성형과 소스의 어드민 글자만 남긴 가변(300–700) 서브셋 하나(약 745KB, `src/_app/styles/fonts/noto-serif-kr-ko.woff2`, `scripts/build-admin-serif.py`)이고 영문·숫자 Karla는 유지. 파일에 없는 드문 글자는 운영체제 명조로 이어짐
