@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 1.3.7 - 2026-12-06
+
+- 배포: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm cf:deploy`로 Worker `dessert-land-ryushin01`에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 올리는 방법도 그대로 둠
+- 문서: AGENTS·DEPLOYMENT·development의 배포 설명을 자동 배포 기준으로 고침
+
 ## 1.3.6 - 2026-12-06
 
 - 배포: Vercel 팀(Hobby)이 무료 사용량 초과로 2027-01-05까지 일시 중지되어 호스팅을 Cloudflare Workers(무료)로 옮김. 새 운영 주소 https://dessert-land-ryushin01.ryushin01.workers.dev (Worker `dessert-land-ryushin01`). `@opennextjs/cloudflare`로 Next.js를 Worker로 묶고, `wrangler.jsonc`·`open-next.config.ts`·`public/_headers`를 추가, `vercel.json`을 제거. 배포는 로컬 `pnpm cf:deploy`(OAuth). 서버 코드(API·미들웨어·서버 액션)와 데모 모드는 그대로

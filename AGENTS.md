@@ -66,7 +66,7 @@
 
 ## 7. 배포·릴리스
 
-- Cloudflare Workers `dessert-land-ryushin01`(`@opennextjs/cloudflare`, `wrangler.jsonc`·`open-next.config.ts`). `main`에 병합한 뒤 로컬에서 `pnpm cf:deploy`(OAuth `wrangler login`)로 배포합니다. Workers 무료 한도(요청당 CPU 10ms 등)는 `docs/DEPLOYMENT.md`. Vercel(`dessert-land`)은 2026-12-06 팀 일시 중지로 떠났고, 되돌리는 방법도 같은 문서에 있습니다.
+- Cloudflare Workers `dessert-land-ryushin01`(`@opennextjs/cloudflare`, `wrangler.jsonc`·`open-next.config.ts`). `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm cf:deploy`로 배포합니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(OAuth `wrangler login`). Workers 무료 한도(요청당 CPU 10ms 등)는 `docs/DEPLOYMENT.md`. Vercel(`dessert-land`)은 2026-12-06 팀 일시 중지로 떠났고, 되돌리는 방법도 같은 문서에 있습니다.
 - 데모: 운영 주소가 곧 데모이며(운영 환경 변수 `NEXT_PUBLIC_DEMO=1`) 쇼핑몰은 로그인이 없고, 어드민은 "관리자로 둘러보기"로 들어갑니다(고친 값은 이 브라우저에만, 자세한 구조는 `docs/development.md` "어드민"). Stripe 테스트 키가 있으면 Stripe Checkout, 없으면 내장 테스트 결제창을 씁니다. 주문은 서버에 저장하지 않고 브라우저에만 남깁니다(최근 20건).
 - 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `DessertLand v1.0.0 고도화 계획.md`에 진행 기록, 소개가 바뀌면 프로필 `ryushin01/ryushin01` README 표 갱신.
