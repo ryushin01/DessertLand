@@ -55,7 +55,7 @@ const pick = (ext, inAdmin) =>
   all.filter((file) => file.endsWith(ext) && adminOnly.has(file) === inAdmin);
 
 // 어드민 예산: JS에는 상품 편집 화면이 고를 때만 받는 10개 언어 메시지 파일(약 120 kB)이 들어 있고,
-// CSS는 대부분 한글 글꼴(Noto Serif KR·Pretendard)의 글자 범위별 @font-face 선언입니다(필요한 글자 조각만 받게 하려고).
+// CSS는 어드민 화면 스타일이고, 한글 글꼴(Noto Serif KR)은 저장소의 서브셋 파일 하나입니다.
 const budgets = [
   { name: "전체 JS(쇼핑몰)", path: pick(".js", false), gzip: true, limit: "367 kB" },
   { name: "CSS(쇼핑몰)", path: pick(".css", false), gzip: true, limit: "21 kB" },

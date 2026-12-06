@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 1.3.11 - 2026-12-07
+
+- 변경: 폰트 처방전 10차 — 어드민 한글을 Noto Serif KR(Google·Adobe, SIL OFL 1.1)로 바꿈. 제목·본문 모두 한글 완성형과 소스의 어드민 글자만 남긴 가변(300–700) 서브셋 하나(약 745KB, `src/_app/styles/fonts/noto-serif-kr-ko.woff2`, `scripts/build-admin-serif.py`)이고 영문·숫자 Karla는 유지. 파일에 없는 드문 글자는 운영체제 명조로 이어짐
+- 제거: 어드민 본문 Pretendard와 글자 조각 CSS 방식의 Noto Serif KR 300 패키지(`pretendard`, `@fontsource/noto-serif-kr`)
+
 ## 1.3.10 - 2026-12-07
 
 - 수정: 페이지를 옮긴 뒤에도 스크롤이 이전 위치에 남던 것을 맨 위에서 시작하도록 고침. 부드러운 스크롤(Lenis)이 자기 위치를 따로 기억해 Next의 맨 위 이동을 되돌렸으므로, 경로가 바뀔 때 Lenis에게 바로 맨 위로 가라고 알림(`SmoothScroll`). 언어만 바꾸는 이동은 경로가 같아 제외

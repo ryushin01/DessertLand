@@ -1,6 +1,6 @@
 // 어드민 글꼴(@font-face 선언만 더함. 쇼핑몰 스토리의 모양은 바꾸지 않음)
 import "@fontsource-variable/karla/wght.css";
-import "@fontsource/noto-serif-kr/300.css";
+import "@/_app/styles/admin-fonts.css";
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState, type CSSProperties, type ReactNode } from "react";

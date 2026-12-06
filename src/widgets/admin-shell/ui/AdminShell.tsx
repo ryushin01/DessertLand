@@ -156,7 +156,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <footer className={styles.footer}>
         <p>Dessert Land 어드민 · 상품 정보와 주문은 데모용 예시입니다.</p>
         <p>
-          글꼴: Karla · Noto Serif KR · Pretendard(SIL OFL 1.1) ·{" "}
+          글꼴: Karla · Noto Serif KR(SIL OFL 1.1) ·{" "}
           <a href="https://github.com/ryushin01/DessertLand#출처">출처</a>
         </p>
       </footer>
