@@ -1,0 +1,11 @@
+/*
+ * 어드민 한글 글꼴: Noto Serif KR(Google·Adobe, SIL OFL 1.1)의 한글 완성형과 소스에 쓰인 글자만 남긴 가변 파일(300–700).
+ * 만드는 법은 scripts/build-admin-serif.py. 영문·숫자는 Karla가 먼저 맡고, 파일에 없는 드문 글자는 운영체제 명조로 이어집니다.
+ */
+@font-face {
+  font-family: "Noto Serif KR";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/noto-serif-kr-ko.woff2") format("woff2");
+}
