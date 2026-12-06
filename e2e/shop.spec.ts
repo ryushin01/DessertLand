@@ -89,7 +89,9 @@ test("사용자가 움직임을 멈출 수 있습니다", async ({ page }) => {
   await expect(page.getByRole("button", { name: "움직임 재생" })).toBeVisible();
 });
 
-test("분류 장면 10개 모두, 장면이 다 펼쳐지면 그 장면의 버튼을 눌러 분류로 갑니다", async ({ page }) => {
+test("분류 장면 10개 모두, 장면이 다 펼쳐지면 그 장면의 버튼을 눌러 분류로 갑니다", async ({
+  page,
+}) => {
   await page.goto("/ko");
   const links = page.getByRole("region", { name: "디저트 카테고리" }).getByRole("link");
   await expect(links).toHaveCount(10);
@@ -109,7 +111,10 @@ test("분류 장면 10개 모두, 장면이 다 펼쳐지면 그 장면의 버�
         () =>
           links.nth(index).evaluate((element) => {
             const box = element.getBoundingClientRect();
-            const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            const hit = document.elementFromPoint(
+              box.left + box.width / 2,
+              box.top + box.height / 2,
+            );
             return hit !== null && element.contains(hit);
           }),
         { message: `${index + 1}번째 장면의 버튼이 클릭을 받지 못합니다`, timeout: 10_000 },
@@ -177,15 +182,22 @@ test.describe("좁은 화면 메뉴", () => {
   });
 });
 
-test("출처는 바닥글 링크로 README에 가고, 예전 출처 페이지 주소도 그곳으로 넘깁니다", async ({ page, request }) => {
+test("출처는 바닥글 링크로 README에 가고, 예전 출처 페이지 주소도 그곳으로 넘깁니다", async ({
+  page,
+  request,
+}) => {
   await page.goto("/ko");
   const credits = page.getByRole("contentinfo").getByRole("link", { name: "사진과 아이콘 출처" });
   await expect(credits).toHaveAttribute("href", "https://github.com/ryushin01/DessertLand#출처");
   // Flaticon 무료 라이선스가 정한 바닥글 출처 줄
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Uicons by Flaticon" })).toHaveAttribute("href", "https://www.flaticon.com/uicons");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Uicons by Flaticon" }),
+  ).toHaveAttribute("href", "https://www.flaticon.com/uicons");
   const old = await request.get("/en/credits", { maxRedirects: 0 });
   expect(old.status()).toBe(308);
-  expect(decodeURI(old.headers()["location"] ?? "")).toBe("https://github.com/ryushin01/DessertLand#출처");
+  expect(decodeURI(old.headers()["location"] ?? "")).toBe(
+    "https://github.com/ryushin01/DessertLand#출처",
+  );
 });
 
 test("검색 엔진과 보안 정보를 제공합니다", async ({ page, request }) => {
@@ -214,15 +226,20 @@ test("검색 엔진과 보안 정보를 제공합니다", async ({ page, request
 test("그 언어에 필요한 글꼴만 같은 출처에서 받습니다", async ({ page, request }) => {
   await page.goto("/de");
   await expect(page.locator('link[href*="/fonts/cjk/"]')).toHaveCount(0);
+  // 한국어는 저장소의 HS봄바람체 파일(hs-bombaram.css)을 쓰므로 한중일 글꼴 CSS를 따로 받지 않습니다.
   await page.goto("/ko");
-  const korean = page.locator('link[rel="stylesheet"][href*="/fonts/cjk/"]');
-  await expect(korean).toHaveAttribute("href", "/fonts/cjk/ko.css");
-  // 외부 글꼴 서버는 쓰지 않습니다.
+  await expect(page.locator('link[href*="/fonts/cjk/"]')).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("style", /HS Bombaram/);
+  // 일본어는 그 언어의 글꼴 CSS만 받습니다. 외부 글꼴 서버는 쓰지 않습니다.
+  await page.goto("/ja");
+  await expect(page.locator('link[rel="stylesheet"][href*="/fonts/cjk/"]')).toHaveAttribute(
+    "href",
+    "/fonts/cjk/ja.css",
+  );
   await expect(page.locator('link[href*="fonts.googleapis.com"]')).toHaveCount(0);
-  const css = await (await request.get("/fonts/cjk/ko.css")).text();
-  expect(css).toContain("Grandiflora One");
-  expect(css).not.toMatch(/Hada|Noto|Zen/);
-  await expect(page.locator("html")).toHaveAttribute("style", /Hada Batang/);
+  const css = await (await request.get("/fonts/cjk/ja.css")).text();
+  expect(css).toMatch(/Kaisei Decol|Zen Maru Gothic/);
+  expect(css).not.toMatch(/Hada|Noto|Grandiflora/);
 });
 
 test("예전 분류 주소는 분류별 페이지로 보냅니다", async ({ page }) => {
@@ -256,12 +273,17 @@ test("필터로 카테고리를 좁힙니다", async ({ page }) => {
   await expect(page).toHaveURL(/\/ko\/shop\/category\/baked$/);
   await expect(page.getByRole("status").filter({ hasText: "26개의 디저트" })).toBeVisible();
   // 다시 전체로 돌아가면 목록도 전체로 바뀝니다.
-  await page.getByRole("navigation", { name: "카테고리 선택" }).getByRole("link", { name: "전체" }).click();
+  await page
+    .getByRole("navigation", { name: "카테고리 선택" })
+    .getByRole("link", { name: "전체" })
+    .click();
   await expect(page).toHaveURL(/\/ko\/shop$/);
   await expect(page.getByRole("status").filter({ hasText: "175개의 디저트" })).toBeVisible();
 });
 
-test("이름·나라로 찾고, 맛과 빼고 싶은 성분으로 좁히며, 없으면 조건을 지울 수 있습니다", async ({ page }) => {
+test("이름·나라로 찾고, 맛과 빼고 싶은 성분으로 좁히며, 없으면 조건을 지울 수 있습니다", async ({
+  page,
+}) => {
   await page.goto("/ko/shop");
   const status = page.getByRole("status").filter({ hasText: "개의 디저트" });
   await expect(status).toHaveText("175개의 디저트");
@@ -272,7 +294,9 @@ test("이름·나라로 찾고, 맛과 빼고 싶은 성분으로 좁히며, 없
   await expect(page.getByRole("link", { name: "티라미수", exact: true })).toBeVisible();
   await search.fill("");
 
-  const nuts = page.getByRole("group", { name: "빼고 싶은 성분" }).getByRole("button", { name: "견과류" });
+  const nuts = page
+    .getByRole("group", { name: "빼고 싶은 성분" })
+    .getByRole("button", { name: "견과류" });
   await nuts.click();
   await expect(nuts).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: "바클라바", exact: true })).toHaveCount(0);
@@ -281,7 +305,9 @@ test("이름·나라로 찾고, 맛과 빼고 싶은 성분으로 좁히며, 없
   await expect(coffee).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: "티라미수", exact: true })).toBeVisible();
   // 눌린 알약은 색이 0.3초 동안 바뀌므로, 바뀐 뒤의 명도 대비를 잽니다.
-  await coffee.evaluate((element) => Promise.all(element.getAnimations().map(({ finished }) => finished)));
+  await coffee.evaluate((element) =>
+    Promise.all(element.getAnimations().map(({ finished }) => finished)),
+  );
   await scan(page);
 
   await search.fill("없는 디저트");
@@ -305,7 +331,9 @@ test("상품 상세는 검색 엔진에 이름과 가격을 구조화 데이터�
   expect(data.name).toBe("바클라바");
   expect(data.offers?.priceCurrency).toBe("KRW");
   await expect(page.locator("main")).toContainText(
-    new Intl.NumberFormat("ko", { style: "currency", currency: "KRW" }).format(data.offers?.price ?? 0),
+    new Intl.NumberFormat("ko", { style: "currency", currency: "KRW" }).format(
+      data.offers?.price ?? 0,
+    ),
   );
 });
 
@@ -378,8 +406,13 @@ test("결제를 두 번 해도 주문 내역에 두 주문이 모두 남습니�
     await page.goto(`/ko/checkout?buy=${slug}&qty=1`);
     await fillCheckout(page);
     await page.getByRole("button", { name: /결제하기$/ }).click();
-    await page.getByRole("dialog", { name: "테스트 결제창" }).getByRole("button", { name: "결제 승인" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "주문이 완료되었습니다" })).toBeVisible();
+    await page
+      .getByRole("dialog", { name: "테스트 결제창" })
+      .getByRole("button", { name: "결제 승인" })
+      .click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "주문이 완료되었습니다" }),
+    ).toBeVisible();
     orderNumbers.push((await page.locator("main").innerText()).match(/DL-[0-9A-F]{8}/)?.[0] ?? "");
   }
   await page.goto("/ko/orders");
@@ -388,17 +421,21 @@ test("결제를 두 번 해도 주문 내역에 두 주문이 모두 남습니�
   }
 });
 
-test("주문 내역은 처음에는 비어 있고, 바닥글과 빈 장바구니에서 갈 수 있습니다", async ({ page }) => {
+test("주문 내역은 처음에는 비어 있고, 바닥글과 빈 장바구니에서 갈 수 있습니다", async ({
+  page,
+}) => {
   await page.goto("/ko/orders");
   await expect(page.getByRole("heading", { level: 1, name: "주문 내역" })).toBeVisible();
   await expect(page.getByText("아직 주문이 없습니다.")).toBeVisible();
   await scan(page);
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "주문 내역" })).toHaveAttribute(
-    "href",
-    "/ko/orders",
-  );
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "주문 내역" }),
+  ).toHaveAttribute("href", "/ko/orders");
   await page.getByRole("button", { name: "장바구니", exact: true }).click();
-  await page.getByRole("dialog", { name: "장바구니" }).getByRole("link", { name: "주문 내역 보기" }).click();
+  await page
+    .getByRole("dialog", { name: "장바구니" })
+    .getByRole("link", { name: "주문 내역 보기" })
+    .click();
   await expect(page.getByRole("dialog", { name: "장바구니" })).toBeHidden();
   await expect(page).toHaveURL(/\/ko\/orders$/);
 });
@@ -593,7 +630,9 @@ test("서버 오류가 나면 안내하고 다시 시도할 수 있습니다", a
 
 test.describe("Stripe 결제 경로", () => {
   test("키가 없으면 주문 조회도 하지 않습니다", async ({ request }) => {
-    const response = await request.post("/api/orders", { data: { ids: ["cs_test_abcdefghijklmnop"] } });
+    const response = await request.post("/api/orders", {
+      data: { ids: ["cs_test_abcdefghijklmnop"] },
+    });
     expect(response.status()).toBe(503);
   });
 

@@ -1,6 +1,6 @@
 import "@/_app/styles/global.css";
-// 한국어 본문: 하다 바탕 중 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦). 한글이 없는 언어에서는 받지 않습니다.
-import "@/_app/styles/fonts/hada-batang.css";
+// 한국어 제목·본문: HS봄바람체 2.0 중 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦). 한글이 없는 언어에서는 받지 않습니다.
+import "@/_app/styles/fonts/hs-bombaram.css";
 
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -23,24 +23,44 @@ import { CartDrawer } from "@/widgets/cart-drawer";
 import { SiteFooter } from "@/widgets/site-footer";
 import { SiteHeader } from "@/widgets/site-header";
 
-// 영문·숫자는 제목과 본문 모두 가늘고 넓은 기하학 산세리프 Exo 2(가변 200~500, SIL OFL 1.1, 라이선스는 같은 폴더 OFL.txt).
-// 레퍼런스(KIN)의 가는 대문자 제목에 맞춘 글꼴로, 기본·확장 라틴(튀르키예어 ğ·ş 등)만 담아 저장소에 두었습니다.
+// 영문·숫자는 제목과 본문 모두 Gilda Display(굵기 400 하나, SIL OFL 1.1, 라이선스는 같은 폴더 OFL.txt).
+// 기본 라틴과 확장 라틴(튀르키예어 ğ·ş 등) 파일 둘을 저장소에 두고, 글자 범위(unicode-range)를 나눠 필요한 쪽만 받습니다.
 // 빌드와 화면 모두 외부 글꼴 서버 없이 next/font/local로 씁니다.
-const exo = localFont({
-  src: "../styles/fonts/exo2/exo2-latin-wght-200-500.woff2",
-  weight: "200 500",
+const gildaLatin = localFont({
+  src: "../styles/fonts/gilda-display/gilda-display-latin-400-normal.woff2",
+  weight: "400",
   display: "swap",
   adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
+});
+const gildaLatinExt = localFont({
+  src: "../styles/fonts/gilda-display/gilda-display-latin-ext-400-normal.woff2",
+  weight: "400",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF",
+    },
+  ],
 });
 
 // next/font로 함께 선언하면 모든 언어에 CSS가 붙어 렌더링을 막으므로, 그 언어의 글꼴만 따로 받습니다.
-// 한국어는 꽃잎 같은 획의 그란디플로라 원(제목)과 하다 바탕(본문, 400·700). 하다 바탕은 별도 파일(hada-batang.css)이고,
+// 한국어는 제목·본문 모두 HS봄바람체 2.0(굵기 400 하나). 별도 파일(hs-bombaram.css)이고,
 // 일본어는 장식 명조 Kaisei Decol(제목)과 둥근 Zen Maru Gothic(본문), 중국어는 Noto Sans·Serif SC입니다.
-// 한중일 글꼴은 외부 글꼴 서버 대신 설치 때(prepare) Fontsource 패키지에서 public/fonts/cjk로 복사한 파일을 씁니다
+// 일본어·중국어 글꼴은 외부 글꼴 서버 대신 설치 때(prepare) Fontsource 패키지에서 public/fonts/cjk로 복사한 파일을 씁니다
 // (scripts/copy-cjk-fonts.mjs). 그래서 오프라인에서도 같은 글꼴로 보입니다.
 type CjkFonts = { sans: string; serif: string };
 const CJK_FONTS: Record<string, CjkFonts> = {
-  ko: { sans: "Hada Batang", serif: "Grandiflora One" },
+  ko: { sans: "HS Bombaram", serif: "HS Bombaram" },
   ja: { sans: "Zen Maru Gothic", serif: "Kaisei Decol" },
   zh: { sans: "Noto Sans SC", serif: "Noto Serif SC" },
 };
@@ -102,14 +122,18 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       data-motion="on"
       style={
         {
-          "--font-exo": exo.style.fontFamily,
+          "--font-latin": `${gildaLatin.style.fontFamily}, ${gildaLatinExt.style.fontFamily}`,
           ...(cjk
             ? { "--font-cjk-sans": `"${cjk.sans}"`, "--font-cjk-serif": `"${cjk.serif}"` }
             : {}),
         } as CSSProperties
       }
     >
-      <head>{cjk ? <link rel="stylesheet" href={`/fonts/cjk/${locale}.css`} /> : null}</head>
+      <head>
+        {cjk && locale !== "ko" ? (
+          <link rel="stylesheet" href={`/fonts/cjk/${locale}.css`} />
+        ) : null}
+      </head>
       <body>
         <NextIntlClientProvider messages={messages}>
           <AppProviders>
@@ -128,7 +152,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             <Grain />
           </AppProviders>
         </NextIntlClientProvider>
-        {locale === "ko" ? <RestFonts href="/fonts/hada-batang-rest.css" /> : null}
+        {locale === "ko" ? <RestFonts href="/fonts/hs-bombaram-rest.css" /> : null}
       </body>
     </html>
   );

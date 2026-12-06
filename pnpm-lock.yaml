@@ -218,10 +218,10 @@ importers:
       "@anthropic-ai/sdk":
         specifier: ^1.9.0
         version: 1.9.0(zod@4.6.7)
-      "@fontsource-variable/bodoni-moda":
+      "@fontsource-variable/karla":
         specifier: ^5.3.0
         version: 5.3.0
-      "@fontsource/grandiflora-one":
+      "@fontsource/gilda-display":
         specifier: ^5.3.0
         version: 5.3.0
       "@fontsource/kaisei-decol":
@@ -1555,16 +1555,16 @@ packages:
         integrity: sha512-Gmc6b2GhjAT+Y+cQfHaCT+R1PnSuoOFcS6qsYtCnY8WjVH1FyT18FWJnhUjMyw4jN1Oqg0jSj5xeDDLs2InWoA==,
       }
 
-  "@fontsource-variable/bodoni-moda@5.3.0":
+  "@fontsource-variable/karla@5.3.0":
     resolution:
       {
-        integrity: sha512-yTDXk4+/J8I20KjtkHBbXDQNeE5PR3BZa0gv/YRza+kyxsz+mmg0la/n/hsr6+WvSfVP7Lc8lRTjHGIYwBW43A==,
+        integrity: sha512-CypH/IGhvpU0I4sue6YG+ZDyx5heglFJAiU2NClTkKOh+jsqjZ7AAgWKGG59+X1dGCN/9L4BLLacCXD7TBBETA==,
       }
 
-  "@fontsource/grandiflora-one@5.3.0":
+  "@fontsource/gilda-display@5.3.0":
     resolution:
       {
-        integrity: sha512-NCCvd6e+SjC25zFqCEQ655ZWS8oxgZmag59mjhSr6UVSY9OmxGchuPdNpih/Fa0i1H6RpK5HN25SnIGSLDkx2A==,
+        integrity: sha512-rthsd5gguuUl9qZvbjVDHQmVvdaXr9W+2o4zKbIzBsZ9wn4cG3HeguYL1rKlGJwdDBz/JZQjAJKxpLiv+kVqMg==,
       }
 
   "@fontsource/kaisei-decol@5.3.1":
@@ -11333,9 +11333,9 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  "@fontsource-variable/bodoni-moda@5.3.0": {}
+  "@fontsource-variable/karla@5.3.0": {}
 
-  "@fontsource/grandiflora-one@5.3.0": {}
+  "@fontsource/gilda-display@5.3.0": {}
 
   "@fontsource/kaisei-decol@5.3.1": {}
 

@@ -2,7 +2,7 @@
  * 어드민 전용 전역 스타일. 쇼핑몰의 Panda CSS(global.css)와 따로 두어, 어드민 스타일이 쇼핑몰 CSS 예산에 들어가지 않습니다.
  * 디자인 레퍼런스: marieweber.fr — 흰 종이와 검은 잉크, 굵기 400 하나, 1px 선, 거대한 가는 세리프와 10px 대문자 라벨.
  * 원본의 유료 글꼴(Schnyder Wide XL, Aktiv Grotesk) 대신 무료 글꼴을 씁니다:
- *   제목 Bodoni Moda(라틴, SIL OFL) + Noto Serif KR 300(한글, SIL OFL), 본문 Pretendard(SIL OFL). 모두 같은 출처 파일입니다.
+ *   영문·숫자는 제목·본문 모두 Karla(SIL OFL), 한글은 제목 Noto Serif KR 300(SIL OFL)·본문 Pretendard(SIL OFL). 모두 같은 출처 파일입니다.
  * 대비 보정(원본 → 여기): 회색 글자 #b3b3b3 → #767676(4.54:1), 입력 밑줄 #e5e5e5 → #949494(3:1).
  */
 :root {
@@ -17,9 +17,10 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.86, 0, 0.07, 1);
   --gutter: 80px;
-  --font-display: "Bodoni Moda Variable", "Noto Serif KR", "Times New Roman", serif;
+  --font-display: "Karla Variable", "Noto Serif KR", "Times New Roman", serif;
   --font-body:
-    "Pretendard Variable", pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    "Karla Variable", "Pretendard Variable", pretendard, system-ui, -apple-system,
+    "Apple SD Gothic Neo", sans-serif;
 
   color-scheme: light;
 }

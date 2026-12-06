@@ -1,5 +1,5 @@
-// 어드민 글꼴(무료, 모두 같은 출처 파일): 제목 Bodoni Moda·Noto Serif KR 300, 본문 Pretendard. 쇼핑몰 화면에는 실리지 않습니다.
-import "@fontsource-variable/bodoni-moda/index.css";
+// 어드민 글꼴(무료, 모두 같은 출처 파일): 영문·숫자 Karla, 한글은 제목 Noto Serif KR 300·본문 Pretendard. 쇼핑몰 화면에는 실리지 않습니다.
+import "@fontsource-variable/karla/wght.css";
 import "@fontsource/noto-serif-kr/300.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@/_app/styles/admin.css";

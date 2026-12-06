@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 1.3.9 - 2026-12-06
+
+- 변경: 화면별 폰트 적용 — 쇼핑몰 영문·숫자 Exo 2 → Gilda Display(OFL, 라틴·확장 라틴, 굵기 400), 한국어 그란디플로라 원·하다 바탕 → HS봄바람체 2.0(눈누 라이선스상 웹 임베딩·수정·복제·배포 가능, 쓰는 글자만 남긴 서브셋 + 글자 묶음별 조각, 굵기 400 하나). 어드민 영문·숫자 Bodoni Moda·Pretendard의 라틴 → Karla(OFL, 가변)
+- 보류: 어드민 한글 Covendard는 적용하지 않고 기존 한글 글꼴(Noto Serif KR·Pretendard)을 유지함. 글꼴 파일 이름표에 "Microsoft supplied font … Any other use is prohibited" 문구가 OFL 문구와 섞여 있고 Cascadia Code(고정폭) 기반이라 라이선스가 불분명함
+- 제거: 안 쓰는 Exo 2·하다 바탕·그란디플로라 원·Bodoni Moda 파일과 의존성
+
 ## 1.3.8 - 2026-12-06
 
 - 보안: 오버라이드로 minimatch 11.0.10(공유 패턴 캐시의 프로토타입 키 우회, 2026-12-05 경고), terser 5.51.3(입력 소스맵 sourcesContent 노출)으로 올림(개발 도구 경로)

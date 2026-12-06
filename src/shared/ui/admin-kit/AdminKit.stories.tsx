@@ -1,5 +1,5 @@
 // 어드민 글꼴(@font-face 선언만 더함. 쇼핑몰 스토리의 모양은 바꾸지 않음)
-import "@fontsource-variable/bodoni-moda/index.css";
+import "@fontsource-variable/karla/wght.css";
 import "@fontsource/noto-serif-kr/300.css";
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
@@ -34,7 +34,7 @@ const frame: CSSProperties & Record<`--${string}`, string> = {
   "--ease-out": "cubic-bezier(0.23, 1, 0.32, 1)",
   "--ease-io": "cubic-bezier(0.86, 0, 0.07, 1)",
   "--gutter": "40px",
-  "--font-display": '"Bodoni Moda Variable", "Noto Serif KR", serif',
+  "--font-display": '"Karla Variable", "Noto Serif KR", serif',
   "--font-body": "system-ui, sans-serif",
   background: "#fff",
   color: "#000",
