@@ -19,7 +19,7 @@
 - 주문: 어드민은 주문을 늘 `GET /api/admin/orders`에서 받아 이 브라우저의 주문(`dessert-land.admin.orders`, 단계·환불 기록)과 쇼핑몰 주문(`dessert-land.orders`)에 더하고, 환불은 늘 `POST /api/admin/refunds`를 부릅니다. 공개 데모는 어드민 화면의 MSW 워커가 시드 주문 72건(지금 시각 기준 지난 30일, 같은 씨앗이면 같은 주문)과 내장 테스트 결제 환불로 응답합니다. 데모가 꺼진 빌드는 서버가 Stripe 테스트 모드 세션을 읽고(실제 인증만) Stripe 주문은 Stripe 테스트 모드 환불 API로 환불합니다. 상품 편집의 언어별 원문은 `GET /api/admin/product-texts`에서 받습니다.
 - 인증: `proxy.ts`가 `/admin` 아래 화면을 세션 쿠키(`dl_admin`, HttpOnly)로 막고, 어드민 API도 요청마다 다시 확인합니다. 공개 데모는 "관리자로 둘러보기"가 값 `demo`를 넣고(데모 빌드에서만 인정), 실제 인증은 `ADMIN_PASSWORD`로 서명한 만료 시각(8시간)입니다. 비밀번호가 없으면 잠깁니다. 영구 저장(여러 사람이 같은 수정값을 보는 것)에는 DB와 그 접속 정보가 필요해 이번에는 두지 않았습니다.
 - 디자인 수치는 marieweber.fr 실측값입니다(`src/_app/styles/admin.css`·`shared/ui/admin-kit/*.module.css` 머리말). 사선(`SlashMark`·`SlashName`)·원형 배지·붉은 원 커서는 장식이라 `aria-hidden`이고, 경로는 `<nav aria-label="경로">` 목록에 CSS 생성 사선(대체 텍스트 빈 값)을 씁니다. `prefers-reduced-motion`이면 글자 등장·화면 전환·커서를 끕니다.
-- 어드민 글자는 하다 바탕을 쓰지 않으므로 `pnpm fonts`의 글자 검사에서 뺍니다(`scripts/fonts/config.json`의 `ignore`). 어드민 파일을 더하면 이 목록도 맞춥니다.
+- 어드민 글자는 HS봄바람체를 쓰지 않으므로 `pnpm fonts`의 글자 검사에서 뺍니다(`scripts/fonts/config.json`의 `ignore`). 어드민 파일을 더하면 이 목록도 맞춥니다.
 
 ## API 목업(MSW)
 
@@ -209,7 +209,7 @@ pnpm exec wrangler secret put STRIPE_SECRET_KEY       # Cloudflare Workers
 | Stripe Checkout(`STRIPE_SECRET_KEY`) | 키가 없으면 처음부터, 세션 만들기가 실패(서버 502·네트워크 오류)하면 그 자리에서 내장 테스트 결제창으로 바꾸고 `role="status"`로 알림. 서버는 Stripe를 8초만 기다리고 한 번만 다시 시도함(SDK 기본 80초·2번이면 최대 4분 멈춤). 완료 화면은 "결제를 확인하지 못했습니다", 주문 내역은 "잠시 확인할 수 없음" |
 | 어드민(`NEXT_PUBLIC_DEMO`)           | 값이 없으면 공개 데모가 켜져 `.env` 없이도 "관리자로 둘러보기"로 모든 화면을 봄. `0`이면 꺼지고 `ADMIN_PASSWORD`로만 들어감                                                                                                                                                                                 |
 | Claude API(`ANTHROPIC_API_KEY`)      | 키가 없거나 호출이 실패·시간 초과(30초)면 규칙 기반 기본 추천("기본 추천 (AI 미사용)")                                                                                                                                                                                                                      |
-| 글꼴                                 | Exo 2(영문·숫자)는 `next/font/local`, 한중일 글꼴은 Fontsource 파일을 설치 때 `public/fonts/cjk/`로 복사, 하다 바탕은 저장소 파일                                                                                                                                                                           |
+| 글꼴                                 | Gilda Display(영문·숫자)는 `next/font/local`(저장소 파일), 일본어·중국어 글꼴은 Fontsource 파일을 설치 때 `public/fonts/cjk/`로 복사, HS봄바람체 2.0(한국어)은 `pnpm fonts`가 만든 저장소 파일                                                                                                              |
 | 사진·아이콘                          | 모두 `public/`의 파일                                                                                                                                                                                                                                                                                       |
 | Sentry·Speed Insights                | DSN이 없으면 Sentry를 싣지 않고, 전송 실패는 조용히 넘어감                                                                                                                                                                                                                                                  |
 

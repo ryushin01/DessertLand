@@ -1,9 +1,7 @@
 {
   "outDir": "src/_app/styles/fonts",
   "restDir": "public/fonts",
-  "scan": [
-    "src"
-  ],
+  "scan": ["src"],
   "ignore": [
     "src/app/admin/",
     "src/_app/admin-api/",
@@ -15,17 +13,14 @@
     "src/shared/ui/admin-kit/",
     "src/features/stripe-checkout/api/admin.server.ts"
   ],
-  "dataExtensions": [
-    "json"
-  ],
+  "dataExtensions": ["json"],
   "extra": "년월일시분초오전후요화수목금토만억조",
   "fonts": [
     {
-      "family": "Hada Batang",
-      "slug": "hada-batang",
+      "family": "HS Bombaram",
+      "slug": "hs-bombaram",
       "weights": {
-        "400": "scripts/fonts/hada-batang/HadaBatang-Regular.woff2",
-        "700": "scripts/fonts/hada-batang/HadaBatang-Bold.woff2"
+        "400": "scripts/fonts/hs-bombaram/HSBombaram.woff"
       }
     }
   ]

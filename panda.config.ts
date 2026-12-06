@@ -65,14 +65,14 @@ export default defineConfig({
         fonts: {
           display: {
             value:
-              // 영문은 레퍼런스(KIN)처럼 가늘고 넓은 자간의 기하학 산세리프 Exo 2(OFL, 저장소 파일). 대체 글꼴은 Avenir Next·Helvetica Neue,
+              // 영문은 Gilda Display(OFL, 저장소 파일). 대체 글꼴은 Avenir Next·Helvetica Neue,
               // 한중일은 각 언어의 제목 글꼴과 운영체제 글꼴. 변수 기본값도 글꼴 이름으로 둬야 뒤의 대체 글꼴이 쓰입니다.
-              "var(--font-exo), var(--font-cjk-serif, 'Avenir Next'), 'Avenir Next', 'Helvetica Neue', 'AppleMyungjo', 'Batang', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'SimSun', sans-serif",
+              "var(--font-latin), var(--font-cjk-serif, 'Avenir Next'), 'Avenir Next', 'Helvetica Neue', 'AppleMyungjo', 'Batang', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'SimSun', sans-serif",
           },
           body: {
             value:
-              // 본문도 영문은 Exo 2. 대체 글꼴은 Avenir Next, 한중일은 각 언어의 본문 글꼴과 운영체제 글꼴.
-              "var(--font-exo), var(--font-cjk-sans, 'Avenir Next'), 'Avenir Next', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif",
+              // 본문도 영문은 Gilda Display. 대체 글꼴은 Avenir Next, 한중일은 각 언어의 본문 글꼴과 운영체제 글꼴.
+              "var(--font-latin), var(--font-cjk-sans, 'Avenir Next'), 'Avenir Next', 'Helvetica Neue', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif",
           },
         },
         easings: {
