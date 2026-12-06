@@ -123,7 +123,7 @@ GSAP은 `@/shared/lib/gsap`에서만 가져옵니다. `@/shared/lib/motion`이�
 
 ## 배포
 
-`main`에 머지한 뒤 로컬에서 `pnpm cf:deploy`로 Cloudflare Workers에 배포합니다(`docs/DEPLOYMENT.md`). 도메인을 연결하면 `NEXT_PUBLIC_SITE_URL`을 설정합니다. 사이트맵, 대표 주소, 공유 이미지가 이 값을 씁니다.
+`main`에 머지하면 Deploy 워크플로가 `pnpm cf:deploy`로 Cloudflare Workers에 배포합니다(`docs/DEPLOYMENT.md`). 도메인을 연결하면 `NEXT_PUBLIC_SITE_URL`을 설정합니다. 사이트맵, 대표 주소, 공유 이미지가 이 값을 씁니다.
 
 ## 로고
 
