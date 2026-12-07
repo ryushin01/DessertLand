@@ -2,11 +2,12 @@
 
 ## 구성
 
-- Next.js 16(App Router), React 19, TypeScript 5.9. 쇼핑몰은 Panda CSS, 어드민은 CSS Modules입니다.
+- Next.js 16(App Router), React 19.3, TypeScript 5.9. 쇼핑몰은 Panda CSS, 어드민은 CSS Modules입니다.
 - 화면 축: 쇼핑몰(`src/app/[locale]/`, 10개 언어, next-intl)과 어드민(`/admin`, 한국어, 따로 된 루트 레이아웃).
 - 별도 백엔드와 DB가 없습니다. 상품은 정적 카탈로그(`entities/product/model/catalog.ts`와 메시지 파일)이고, 주문 내역·장바구니·어드민 수정값은 브라우저 저장소에 남습니다.
 - 서버 코드는 Route Handler(`src/app/api`)가 Stripe Checkout과 Claude API를 부릅니다. 개발·테스트의 API 목업은 MSW(`src/_app/mocks`) 한곳에 둡니다.
 - 상태는 jotai, HTTP는 Wretch(`shared/api`), 모션은 GSAP·Lenis·OGL(GSAP은 `@/shared/lib/gsap`에서만 가져옴)입니다.
+- React 19.3 API: 상품 목록 필터 전환은 `<ViewTransition>`(움직임 줄이기에서는 끔), 이펙트 안의 이벤트 함수는 `useEffectEvent`, 브라우저 값 구독은 `useSyncExternalStore`를 씁니다. 브라우저 저장소 읽기·쓰기는 `shared/lib/storage`에서만 합니다.
 
 ## 폴더 구조(Feature-Sliced Design)
 

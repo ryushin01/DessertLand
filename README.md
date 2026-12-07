@@ -115,7 +115,7 @@
 
 | 구분       | 사용 기술                                                                                                         |
 | ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| 프레임워크 | Next.js 16 (App Router), React 19, TypeScript                                                                     |
+| 프레임워크 | Next.js 16 (App Router), React 19.3, TypeScript                                                                   |
 | 스타일     | Panda CSS(쇼핑몰), CSS Modules(어드민, 쇼핑몰 CSS 예산과 분리)                                                    |
 | 상태       | jotai                                                                                                             |
 | HTTP       | Wretch(`shared/api`)                                                                                              |
