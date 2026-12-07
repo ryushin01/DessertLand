@@ -19,10 +19,12 @@ export async function adminGate(request: NextRequest): Promise<NextResponse> {
     adminAuthConfig(),
     Date.now(),
   );
+  // 로그인 화면이면서 이미 로그인했으면 대시보드로, 로그인 화면이 아닌데 로그인하지 않았으면 로그인 화면으로 보냅니다.
   const isLogin = pathname === "/admin/login";
   if (isLogin && signedIn) return NextResponse.redirect(new URL("/admin", request.url));
   if (!isLogin && !signedIn) {
     const url = new URL("/admin/login", request.url);
+    // 로그인 뒤 원래 보려던 화면으로 돌아오도록 현재 주소를 next에 담습니다.
     url.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(url);
   }

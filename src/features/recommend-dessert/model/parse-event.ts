@@ -21,6 +21,7 @@ export function parseRecommendEvent(line: string): RecommendEvent | null {
   const event = value as Record<string, unknown>;
   if (event.type === "error") return { type: "error" };
   if (event.type !== "update" && event.type !== "done") return null;
+  // 서버가 보낸 값이라도 모양을 먼저 확인해야 어긋났을 때 화면이 깨지지 않습니다.
   if (typeof event.intro !== "string" || !Array.isArray(event.picks) || !event.picks.every(isPick))
     return null;
   const base = { intro: event.intro, picks: event.picks.slice(0, MAX_PICKS) };

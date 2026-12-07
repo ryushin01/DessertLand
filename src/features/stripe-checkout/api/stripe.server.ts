@@ -11,6 +11,7 @@ const STRIPE_OPTIONS = { timeout: 8_000, maxNetworkRetries: 1 } satisfies Stripe
 /** 실제 결제가 일어나지 않도록 테스트 키만 받습니다. 운영 키가 들어오면 꺼진 것으로 처리합니다. */
 export function getStripeTestClient(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
+  // 테스트 키(sk_test_·rk_test_)로 시작하지 않으면 운영 키일 수 있으니 아예 쓰지 않습니다. 실제 결제를 막는 안전장치입니다.
   if (!key || !/^(sk|rk)_test_/.test(key)) return null;
   return new Stripe(key, STRIPE_OPTIONS);
 }

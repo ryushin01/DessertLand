@@ -45,12 +45,14 @@ export function StripeCheckoutButton({
   const locale = useLocale();
   const [notice, setNotice] = useState<Notice | null>(canceled ? "canceled" : null);
   const [pending, setPending] = useState(false);
+  // state는 다시 그려질 때까지 값이 반영되지 않아 빠른 연속 클릭을 못 막으므로, 즉시 바뀌는 ref로 중복 요청을 막습니다.
   const pendingRef = useRef(false);
   // 주문 목록을 구독하지 않는 버튼이라, 저장소의 최신 목록 위에 더하는 갱신 atom을 씁니다.
   const updateSavedOrders = useSetAtom(updateSavedOrdersAtom);
 
   // Stripe 화면에서 브라우저 뒤로 가기로 돌아오면 이전 상태가 복원되므로 버튼을 다시 켭니다.
   useEffect(() => {
+    // persisted가 true면 뒤로 가기로 복원된 페이지입니다(이때만 버튼을 되돌림).
     const reset = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       pendingRef.current = false;
@@ -102,6 +104,7 @@ export function StripeCheckoutButton({
             }),
           );
         }
+        // Stripe가 호스팅하는 결제 화면으로 이동합니다(카드 정보는 이 사이트를 거치지 않음).
         window.location.assign(result.url);
         return;
       }

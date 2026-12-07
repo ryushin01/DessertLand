@@ -3,6 +3,7 @@ import { loadHttp } from "@/shared/api";
 
 import type { PaymentRequest, PaymentResult } from "../model/types";
 
+// 서버가 약속한 결과 종류입니다. 이 밖의 값이 오면 응답이 이상한 것이므로 오류로 처리합니다.
 const KNOWN = new Set(["approved", "declined", "amount_mismatch", "invalid"]);
 
 export async function requestPayment(data: PaymentRequest): Promise<PaymentResult> {

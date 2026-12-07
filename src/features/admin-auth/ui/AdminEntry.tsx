@@ -25,16 +25,19 @@ const MESSAGES: Record<Exclude<SignInResult, "ok">, string> = {
 /** 어드민 들어가기: 공개 데모는 "관리자로 둘러보기", 실제 운영은 관리자 비밀번호. */
 export function AdminEntry({ demo, passwordEnabled }: AdminEntryProps) {
   const router = useRouter();
+  // 로그인 뒤 돌아갈 주소(?next=). 어드민 안의 주소가 아니면 /admin으로 바꿉니다.
   const next = safeNext(useSearchParams().get("next"));
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | undefined>();
   const passwordRef = useRef<HTMLInputElement>(null);
 
+  // 로그인 결과 처리: 성공이면 이동, 비밀번호 오류면 그 칸에 오류를 붙이고 초점을 옮기며, 그 밖의 실패는 안내 문구로 알립니다.
   const finish = (result: SignInResult) => {
     if (result === "ok") {
       setMessage("들어갔습니다. 대시보드로 이동합니다.");
       router.replace(next);
+      // 서버 컴포넌트가 새 로그인 상태(쿠키)로 다시 그려지도록 새로 고칩니다.
       router.refresh();
       return;
     }
@@ -54,6 +57,7 @@ export function AdminEntry({ demo, passwordEnabled }: AdminEntryProps) {
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
+    // 폼의 기본 제출(페이지 새로고침)을 막고 직접 요청을 보냅니다.
     event.preventDefault();
     const password = passwordRef.current?.value ?? "";
     if (!password) {
@@ -106,6 +110,7 @@ export function AdminEntry({ demo, passwordEnabled }: AdminEntryProps) {
             </>
           ) : null}
           {passwordEnabled ? (
+            // noValidate: 브라우저 기본 검사 말풍선 대신 우리가 정한 오류 문구(aria-invalid 연결)를 씁니다.
             <form className={styles.form} onSubmit={submit} noValidate>
               <TextField
                 ref={passwordRef}
@@ -128,6 +133,7 @@ export function AdminEntry({ demo, passwordEnabled }: AdminEntryProps) {
             </p>
           ) : null}
           <p
+            // 결과 안내를 화면 읽기 프로그램이 바로 읽어 주도록 status 영역으로 둡니다.
             role="status"
             className={`${styles.status} ${message && message !== "들어갔습니다. 대시보드로 이동합니다." ? styles.statusError : ""}`}
           >

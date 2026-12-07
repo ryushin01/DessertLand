@@ -7,6 +7,7 @@ export const ORDER_APP = "dessert-land";
 /** 이 사이트가 만든 세션인지 봅니다. 0.7.x까지의 세션은 app 표시 없이 source(cart·buy)만 있습니다. */
 export function isOwnSession(metadata: Record<string, string> | null | undefined): boolean {
   if (!metadata) return false;
+  // app 표시가 있으면 그 값으로만 판단하고, 없는 옛 세션은 source 값으로 판단합니다.
   if (metadata.app !== undefined) return metadata.app === ORDER_APP;
   return metadata.source === "cart" || metadata.source === "buy";
 }

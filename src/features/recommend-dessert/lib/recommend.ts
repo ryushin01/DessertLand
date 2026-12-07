@@ -35,13 +35,16 @@ export function sanitizeRecommendation(
   const modelExclusions = Array.isArray(raw?.excludedAllergens)
     ? ALLERGENS.filter((allergen) => (raw.excludedAllergens as unknown[]).includes(allergen))
     : [];
+  // 알레르기 제외 목록 = 사용자가 "견과류 빼고"를 골라 필수가 된 것 + 모델이 문장에서 읽어 낸 것.
   const excluded = new Set<Allergen>([...requiredExclusions, ...modelExclusions]);
   const seen = new Set<string>();
   const picks: Pick[] = [];
   for (const candidate of Array.isArray(raw?.picks) ? raw.picks : []) {
+    // 모델 응답의 각 항목은 어떤 모양일지 모르니 값을 하나씩 확인합니다.
     const { slug, reason } = (candidate ?? {}) as { slug?: unknown; reason?: unknown };
     if (typeof slug !== "string" || seen.has(slug)) continue;
     const product = getProduct(slug);
+    // 있는 상품이 아니거나 제외할 알레르기 성분이 들었으면 추천에서 뺍니다(모델이 실수해도 안전하게).
     if (!product || product.allergens.some((allergen) => excluded.has(allergen))) continue;
     seen.add(slug);
     picks.push({ slug, reason: typeof reason === "string" ? reason : "" });
@@ -76,18 +79,22 @@ export function recommendLocally(
     (product) => !product.allergens.some((allergen) => excluded.has(allergen)),
   ).map((product, index) => {
     const tastes: readonly string[] = productTastes(product.slug);
+    // 점수 규칙: 고른 맛이 맞으면 +2씩, 문장에 상품 이름이 있으면 +5, 분류 이름이 있으면 +3.
     let score = chips.filter((chip) => tastes.includes(chip)).length * 2;
     if (text && text.includes(words.productName(product.slug).toLocaleLowerCase())) score += 5;
     if (text && text.includes(words.categoryName(product).toLocaleLowerCase())) score += 3;
     return { product, score, index };
   });
-  return scored
-    .sort((a, b) => b.score - a.score || a.index - b.index)
-    .slice(0, MAX_PICKS)
-    .map(({ product }) => ({
-      slug: product.slug,
-      reason: words.productDescription(product.slug),
-    }));
+  return (
+    scored
+      // 점수가 높은 순, 같으면 원래 목록 순서대로 정렬합니다.
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .slice(0, MAX_PICKS)
+      .map(({ product }) => ({
+        slug: product.slug,
+        reason: words.productDescription(product.slug),
+      }))
+  );
 }
 
 type Pick_<T, K extends keyof T> = { [P in K]: T[P] };

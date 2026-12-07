@@ -9,6 +9,7 @@ import { getStripeTestClient } from "./stripe.server";
 const limiter = createRateLimiter(20, 60_000);
 
 export async function POST(request: NextRequest) {
+  // Stripe 테스트 키가 없으면 503으로 답하고, 화면은 내장 테스트 결제로 바꿉니다.
   const stripe = getStripeTestClient();
   if (!stripe) return NextResponse.json({ status: "disabled" }, { status: 503 });
   if (!limiter.take(clientKey(request.headers))) {

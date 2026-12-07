@@ -22,12 +22,14 @@ function isValidRequest(body: unknown): body is PaymentRequest {
  */
 export function confirmPayment(
   body: unknown,
+  // 무작위 ID의 앞 8자를 대문자로 써서 주문 번호를 만듭니다(테스트에서는 함수를 바꿔 고정값을 넣을 수 있게 매개변수로 뺐습니다).
   createOrderNo: () => string = () => `DL-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
   demo: boolean = DEMO_MODE,
 ): PaymentResult {
   if (!isValidRequest(body)) return { status: "invalid" };
   // 공개 데모에서는 어드민이 고친 가격으로 계산합니다(데모가 아니면 받은 가격은 무시).
   const { total } = summarizeCart(body.items, body.locale, demoPricing(body.pricing, demo));
+  // 화면이 보여 준 금액과 서버가 다시 계산한 금액이 다르면 승인하지 않습니다(금액 조작 방지).
   if (total !== body.expectedTotal) return { status: "amount_mismatch", total };
   if (body.outcome === "decline") return { status: "declined" };
   return { status: "approved", orderNo: createOrderNo(), total };

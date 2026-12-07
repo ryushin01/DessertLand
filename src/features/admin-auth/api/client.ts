@@ -36,5 +36,6 @@ export async function signOut(): Promise<void> {
 
 /** 들어간 뒤 돌아갈 주소. 어드민 안의 주소만 받습니다(다른 사이트로 보내는 열린 이동 방지). */
 export function safeNext(value: string | null | undefined): string {
+  // "/admin"으로 시작하는 내부 주소만 허용하고 "//"로 시작하는 주소(다른 사이트 의미)는 막습니다(열린 리디렉션 방지).
   return value && /^\/admin(?:[/?#]|$)/.test(value) && !value.startsWith("//") ? value : "/admin";
 }
