@@ -94,6 +94,7 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const motion = useMotionEnabled();
   const large = useMediaQuery("(min-width: 900px)");
+  // 움직임이 켜져 있고 화면이 넓을 때만 가로 스크롤 연출을 씁니다. 그 외에는 평범한 세로 목록입니다.
   const horizontal = motion && large;
 
   useGsap(
@@ -101,8 +102,10 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
     ({ root, select }) => {
       const trackEl = trackRef.current;
       if (!trackEl) return;
+      // 가로로 이동해야 하는 전체 거리(트랙 폭 − 화면 폭)입니다. 화면 크기가 바뀌면 다시 계산합니다.
       const distance = () => trackEl.scrollWidth - window.innerWidth;
       const setHeight = () => {
+        // 세로 스크롤 길이를 "가로 이동 거리 + 화면 높이"로 맞춰, 세로로 스크롤한 만큼 가로로 움직이게 합니다.
         root.style.height = `${distance() + window.innerHeight}px`;
       };
       setHeight();
@@ -114,6 +117,7 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
           start: "top top",
           end: "bottom bottom",
           scrub: 0.6,
+          // 창 크기가 바뀌어 새로고침될 때 위의 함수형 값(x, 높이)을 다시 계산하게 합니다.
           invalidateOnRefresh: true,
           onRefreshInit: setHeight,
         },
@@ -128,6 +132,7 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
             ease: "none",
             scrollTrigger: {
               trigger: image.parentElement,
+              // 사진 시차의 기준을 "세로 스크롤"이 아니라 "가로로 움직이는 트랙"으로 삼습니다.
               containerAnimation: tween,
               start: "left right",
               end: "right left",
@@ -152,7 +157,9 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
     const li = event.target.closest("li");
     if (!li) return;
     const distance = trackEl.scrollWidth - window.innerWidth;
+    // 초점 받은 카드가 화면 왼쪽 30% 지점에 오도록 가로 이동량을 구하고, 0~전체 거리 범위로 제한합니다.
     const target = Math.min(distance, Math.max(0, li.offsetLeft - window.innerWidth * 0.3));
+    // 가로 이동량을 그에 해당하는 세로 스크롤 위치로 바꿔 이동합니다.
     scrollToY(trigger.start + (target / distance) * (trigger.end - trigger.start));
   };
 

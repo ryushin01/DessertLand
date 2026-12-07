@@ -60,6 +60,7 @@ const trailItem = css({
 });
 const trailImage = css({ objectFit: "cover" });
 
+// 마우스 뒤로 피어오를 사진 12장을 미리 만들어 두고 돌려 씁니다(요소를 계속 새로 만들지 않아 가볍습니다).
 const TRAIL = PRODUCTS.slice(0, 12);
 
 function followPointer(layer: HTMLDivElement) {
@@ -73,14 +74,17 @@ function followPointer(layer: HTMLDivElement) {
     const rect = root.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
+    // 110px 이상 움직였을 때만 다음 사진을 띄워 사진이 너무 촘촘히 겹치지 않게 합니다.
     if (Math.hypot(x - lastX, y - lastY) < 110) return;
     const dx = x - lastX;
     lastX = x;
     lastY = y;
+    // 사진을 순서대로 돌려 쓰고(나머지 연산), 위에서 index를 올리며 zIndex로 써 새 사진이 항상 위에 오게 합니다.
     const item = items[index % items.length];
     index += 1;
     if (!item) return;
     const { offsetWidth: width, offsetHeight: height } = item;
+    // 같은 사진이 아직 움직이는 중이면 그 애니메이션을 끊고 새로 시작합니다.
     gsap.killTweensOf(item);
     gsap
       .timeline()
@@ -89,6 +93,7 @@ function followPointer(layer: HTMLDivElement) {
         x: x - width / 2,
         y: y - height / 2,
         scale: 0.4,
+        // 마우스가 움직인 방향·속도에 따라 사진을 -14°~14° 기울입니다.
         rotation: gsap.utils.clamp(-14, 14, dx * 0.12),
         zIndex: index,
       })
@@ -108,6 +113,7 @@ export function SweetTrail() {
   const t = useTranslations("trail");
   const motion = useMotionEnabled();
   const fine = useMediaQuery(MEDIA.finePointer);
+  // 마우스가 있고 움직임이 켜진 환경에서만 사진 층을 그립니다.
   const enabled = motion && fine;
 
   return (

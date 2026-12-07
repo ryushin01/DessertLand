@@ -184,10 +184,12 @@ export function DessertAdvisor() {
   const locale = useLocale();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<TasteChip[]>([]);
+  // 아무것도 입력하지 않고 제출했을 때 오류 안내를 보여 줄지 여부입니다.
   const [emptyInput, setEmptyInput] = useState(false);
   const { status, intro: introText, picks, source, recommend } = useRecommendation();
   const loading = status === "loading";
 
+  // 맛 칩을 누를 때마다 선택 목록에 넣거나 뺍니다(토글).
   const toggle = (value: TasteChip) => {
     setEmptyInput(false);
     setSelected((current) =>
@@ -197,11 +199,13 @@ export function DessertAdvisor() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // 문장도 맛도 고르지 않았다면 요청을 보내지 않고 안내만 보여 줍니다(불필요한 AI 호출 방지).
     if (!query.trim() && selected.length === 0) {
       setEmptyInput(true);
       return;
     }
     setEmptyInput(false);
+    // 결과는 스트리밍으로 도착합니다. await하지 않아도 훅이 상태를 갱신하며 화면을 그립니다.
     void recommend({ query, chips: selected, locale });
   };
 

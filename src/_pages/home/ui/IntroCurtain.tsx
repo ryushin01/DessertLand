@@ -29,6 +29,7 @@ const counter = css({
   fontVariantNumeric: "tabular-nums",
 });
 
+// 인트로를 건너뛸 조건: 움직임 줄이기·터치 기기이거나, 이번 탭에서 이미 봤거나, 사용자가 움직임을 멈춘 경우.
 function shouldSkip(): boolean {
   if (window.matchMedia(`${MEDIA.reducedMotion}, ${MEDIA.coarsePointer}`).matches) return true;
   return readStorage(SEEN_KEY, "session") === "1" || readStorage(MOTION_PAUSED_KEY) === "true";
@@ -40,12 +41,14 @@ export function IntroCurtain() {
   const ref = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
 
+  // 첫 그림이 나오기 전에 실행해야 해서 useEffect 대신 useLayoutEffect를 씁니다(건너뛸 때 막이 번쩍 보이지 않게).
   useLayoutEffect(() => {
     if (shouldSkip()) {
       if (ref.current) ref.current.style.display = "none";
       return;
     }
     writeStorage(SEEN_KEY, "1", "session");
+    // GSAP이 숫자를 0→100으로 올리며 매 프레임 화면의 숫자 글자를 갱신하게 하려고 객체에 담습니다.
     const value = { count: 0 };
     const timeline = gsap.timeline({ onComplete: () => setDone(true) });
     timeline
@@ -60,6 +63,7 @@ export function IntroCurtain() {
         },
       })
       .to(ref.current, {
+        // 막을 위로 걷어 올리듯 아래쪽부터 잘라 없앱니다.
         clipPath: "inset(0% 0% 100% 0%)",
         duration: 0.8,
         ease: "expo.inOut",

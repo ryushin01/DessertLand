@@ -13,6 +13,7 @@ export function worldStops(): WorldStop[] {
   return PRODUCTS.filter(
     (product, index) =>
       product.country !== OTHER_COUNTRY &&
+      // 자기 나라에서 처음 나온 상품일 때만 통과시켜 나라마다 하나씩 고릅니다.
       PRODUCTS.findIndex((item) => item.country === product.country) === index,
   )
     .slice(0, MAX_STOPS)

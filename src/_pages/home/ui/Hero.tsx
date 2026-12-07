@@ -15,8 +15,10 @@ import type { BakerRenderer } from "../lib/baker-renderer";
 
 const CUTOUT = "/images/hero/baker-cutout.webp";
 const DEPTH = "/images/hero/baker-depth.webp";
+// 컷아웃 이미지의 가로÷세로 비율입니다. 아래에서 상자의 aspect-ratio에 써서 이미지가 늘어나지 않게 합니다.
 const CUTOUT_RATIO = 1000 / 1250;
 
+// 둥둥 떠 있는 디저트 사진들의 배치 표입니다. depth가 클수록 마우스에 크게 움직이고(앞쪽), front가 true면 손 그림 앞에 그려집니다.
 const FLOATS = [
   // 왼쪽 제목·꺾쇠 자리를 비우고 오른쪽 절반에 띄웁니다.
   {
@@ -75,6 +77,7 @@ const FLOATS = [
   },
 ] as const;
 
+// wrapper가 화면 높이의 2.4배라서, 스크롤하는 동안 안쪽 stage가 화면에 붙어 있는 "스크롤 연출" 구간이 됩니다.
 const wrapper = css({ position: "relative", height: "240vh" });
 const stage = css({
   position: "sticky",
@@ -205,6 +208,7 @@ export function Hero() {
   const bakerRef = useRef<HTMLDivElement>(null);
   const enabled = useMotionEnabled();
   const finePointer = useMediaQuery(MEDIA.finePointer);
+  // WebGL 손 그림이 준비됐는지. 준비되기 전과 실패했을 때는 일반 이미지(컷아웃)를 보여 줍니다.
   const [webglReady, setWebglReady] = useState(false);
 
   // WebGL 손과 밀가루. 실패하면 컷아웃 이미지를 그대로 보여 줍니다.
@@ -212,24 +216,30 @@ export function Hero() {
     const host = bakerRef.current;
     const root = rootRef.current;
     // 터치 기기는 마우스 시차가 없으므로 WebGL과 그 코드를 받지 않아 첫 화면을 가볍게 합니다.
+    // 움직임이 꺼졌거나 터치 기기이면 WebGL 코드를 받지 않아 첫 화면을 가볍게 합니다.
     if (!enabled || !finePointer || !host || !root) return;
 
     const listeners = new AbortController();
     const { signal } = listeners;
     let bakerRenderer: BakerRenderer | null = null;
     let visible = true;
+    // x·y는 화면에 쓰는 부드러운 값, target은 마우스의 실제 위치입니다. 매 프레임 x·y가 target을 따라가게 해 움직임이 미끄러지듯 이어집니다.
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    // 등장 애니메이션 진행도(0→1)를 담는 객체입니다. GSAP이 숫자 속성을 직접 바꿔 주려면 객체여야 합니다.
     const intro = { value: 0 };
     const onPointer = (event: PointerEvent) => {
+      // 마우스 위치를 화면 가운데가 0, 양 끝이 -1~1인 값으로 바꿉니다(y는 위쪽이 +가 되도록 뒤집음).
       pointer.targetX = (event.clientX / window.innerWidth) * 2 - 1;
       pointer.targetY = -((event.clientY / window.innerHeight) * 2 - 1);
     };
+    // 히어로가 화면 밖에 있을 때는 그리기를 멈춰 배터리와 GPU를 아낍니다.
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry?.isIntersecting ?? true;
     });
     observer.observe(root);
     const tick = (time: number) => {
       if (!bakerRenderer || !visible) return;
+      // 목표 쪽으로 매 프레임 7%씩 다가가는 감속(lerp)입니다.
       pointer.x += (pointer.targetX - pointer.x) * 0.07;
       pointer.y += (pointer.targetY - pointer.y) * 0.07;
       bakerRenderer.render({ pointerX: pointer.x, pointerY: pointer.y, time, intro: intro.value });
@@ -240,16 +250,19 @@ export function Hero() {
       bakerRenderer?.resize(host.offsetWidth || rect.width, host.offsetHeight || rect.height);
     };
     // GPU가 컨텍스트를 거둬 가면(드라이버 재시작, 열린 탭이 많을 때 등) 빈 캔버스 대신 컷아웃 이미지로 돌아갑니다.
+    // GPU가 WebGL 컨텍스트를 회수하면 빈 캔버스 대신 컷아웃 이미지로 되돌립니다.
     const onContextLost = () => {
       gsap.ticker.remove(tick);
       if (bakerRenderer) bakerRenderer.canvas.style.visibility = "hidden";
       setWebglReady(false);
     };
 
+    // WebGL 렌더러는 필요할 때만 동적으로 불러옵니다. 번들에 항상 실리지 않게 하려는 것입니다.
     import("../lib/baker-renderer")
       .then(({ createBakerRenderer }) => createBakerRenderer(CUTOUT, DEPTH))
       .then((created) => {
         // 텍스처를 받는 사이 컨텍스트를 잃었으면 빈 캔버스 대신 컷아웃 이미지를 그대로 둡니다.
+        // 이미지를 받는 사이 화면에서 사라졌거나 컨텍스트를 잃었다면 만든 것을 바로 정리하고 끝냅니다.
         if (signal.aborted || created.isContextLost()) {
           created.destroy();
           return;
@@ -287,6 +300,7 @@ export function Hero() {
       const [glowEl] = select("[data-glow]");
 
       gsap.set(bakerEl, { xPercent: -50 });
+      // quickTo: 마우스가 움직일 때마다 새 애니메이션을 만들지 않고 같은 트윈의 목표값만 갱신해 가볍게 부드러운 시차를 냅니다.
       const bakerX = gsap.quickTo(bakerEl, "x", { duration: 1.1, ease: "power3" });
       const bakerRotY = gsap.quickTo(bakerEl, "rotationY", { duration: 1.1, ease: "power3" });
       const bakerRotX = gsap.quickTo(bakerEl, "rotationX", { duration: 1.1, ease: "power3" });
@@ -305,12 +319,14 @@ export function Hero() {
       glowY?.(window.innerHeight / 2);
 
       const onPointer = (event: PointerEvent) => {
+        // 마우스 위치를 화면 가운데 기준 -0.5~0.5로 바꿔 시차의 방향과 크기에 곱합니다.
         const nx = event.clientX / window.innerWidth - 0.5;
         const ny = event.clientY / window.innerHeight - 0.5;
         bakerX(nx * 46);
         bakerRotY(nx * 14);
         bakerRotX(-ny * 7);
         for (const mover of movers) {
+          // 반대 방향(-)으로 움직이고, depth가 클수록(앞쪽일수록) 더 크게 움직여 입체감을 줍니다.
           mover.x(-nx * 90 * mover.depth);
           mover.y(-ny * 70 * mover.depth);
         }
@@ -336,6 +352,7 @@ export function Hero() {
         delay: 0.3,
       });
 
+      // 스크롤 위치에 연결된 타임라인: scrub 0.7은 스크롤을 0.7초 늦게 따라가 부드럽게 재생한다는 뜻입니다.
       const scroll = gsap.timeline({
         scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.7 },
       });
@@ -344,6 +361,7 @@ export function Hero() {
         .to(lines[1] ?? {}, { xPercent: 12, opacity: 0.15, ease: "none" }, 0)
         .to(bakerEl, { scale: 1.28, yPercent: 5, ease: "none" }, 0);
       floats.forEach((element, index) => {
+        // 사진을 번갈아 왼쪽·오른쪽으로 흩어지게 합니다.
         const side = index % 2 === 0 ? -1 : 1;
         scroll.to(
           element,
@@ -356,6 +374,7 @@ export function Hero() {
           0,
         );
       });
+      // useGsap이 애니메이션을 되돌리는 것과 별개로, 직접 단 이벤트 리스너는 여기서 해제합니다.
       return () => window.removeEventListener("pointermove", onPointer);
     },
     enabled,

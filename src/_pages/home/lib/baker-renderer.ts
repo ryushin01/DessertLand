@@ -63,6 +63,7 @@ void main() {
 }
 `;
 
+// 이미지를 받아 WebGL 텍스처(GPU용 그림)로 바꿉니다. 실패하면 reject해 호출한 쪽이 일반 이미지로 대체하게 합니다.
 function loadTexture(renderer: Renderer, src: string): Promise<Texture> {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -70,6 +71,7 @@ function loadTexture(renderer: Renderer, src: string): Promise<Texture> {
     image.onload = () => {
       const texture = new Texture(renderer.gl, {
         image,
+        // 알파를 미리 곱하지 않은 채 올립니다. 셰이더 마지막에서 직접 곱해 가장자리 색 번짐을 막습니다.
         premultiplyAlpha: false,
         generateMipmaps: false,
         minFilter: renderer.gl.LINEAR,
@@ -92,11 +94,15 @@ export type BakerRenderer = {
 };
 
 /** 손과 밀가루 컷아웃, 깊이 지도로 2.5D 시차를 그리는 WebGL 렌더러입니다. WebGL이 없으면 예외를 던집니다. */
-export async function createBakerRenderer(colorSrc: string, depthSrc: string): Promise<BakerRenderer> {
+export async function createBakerRenderer(
+  colorSrc: string,
+  depthSrc: string,
+): Promise<BakerRenderer> {
   const renderer = new Renderer({
     alpha: true,
     premultipliedAlpha: true,
     antialias: false,
+    // 고해상도 화면에서도 픽셀 배율을 1.75로 제한해 GPU 부담을 줄입니다.
     dpr: Math.min(window.devicePixelRatio, 1.75),
   });
   const { gl } = renderer;
@@ -118,6 +124,7 @@ export async function createBakerRenderer(colorSrc: string, depthSrc: string): P
     },
   });
   // 미리 곱한 알파로 출력합니다.
+  // 셰이더가 알파를 미리 곱해 내보내므로 그에 맞는 합성 방식을 씁니다.
   program.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
 
@@ -132,6 +139,7 @@ export async function createBakerRenderer(colorSrc: string, depthSrc: string): P
     resize: (width, height) => renderer.setSize(width, height),
     isContextLost: () => gl.isContextLost(),
     destroy: () => {
+      // 화면에서 사라질 때 GPU 컨텍스트를 즉시 반납합니다. 브라우저가 동시에 허용하는 컨텍스트 수는 한정되어 있습니다.
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       gl.canvas.remove();
     },

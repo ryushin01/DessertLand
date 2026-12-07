@@ -29,6 +29,7 @@ export function Manifesto() {
   const ref = useRef<HTMLElement>(null);
   const enabled = useMotionEnabled();
   const copy = t("text");
+  // 일본어·중국어는 띄어쓰기가 없어 글자 단위로, 나머지는 단어 단위로 나눠 차례로 밝힙니다.
   const pieces = locale === "ja" || locale === "zh" ? Array.from(copy) : copy.split(" ");
   const joiner = locale === "ja" || locale === "zh" ? "" : " ";
 

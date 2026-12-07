@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
 
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
+  // 이 요청의 언어를 알려 페이지를 정적으로 만들 수 있게 합니다.
   setRequestLocale(locale);
   return (
     <>

@@ -124,12 +124,14 @@ function Chapter({
   const ref = useRef<HTMLDivElement>(null);
   const enabled = useMotionEnabled();
   const cover = getProduct(CATEGORY_COVERS[category]);
+  // 이 분류에 속한 상품 수("○종" 표시용)입니다.
   const count = PRODUCTS.filter((product) => product.category === category).length;
 
   useGsap(
     ref,
     ({ root: trigger, select }) => {
       const [stageEl] = select("[data-stage]");
+      // 첫 장면 외의 장면은 원형 마스크(clip-path)가 가운데에서 넓어지며 이전 장면을 덮는 전환으로 나타납니다.
       if (!first && stageEl) {
         gsap.fromTo(
           stageEl,
@@ -144,6 +146,7 @@ function Chapter({
       const reveal = gsap.timeline({
         scrollTrigger: {
           trigger,
+          // 첫 장면은 화면에 들어오면서, 나머지는 화면 맨 위에 붙은 뒤 스크롤하는 동안 재생합니다(scrub = 스크롤 위치와 동기화).
           start: first ? "top 80%" : "top top",
           end: first ? "top top" : "+=100%",
           scrub: 0.5,
@@ -164,6 +167,7 @@ function Chapter({
       );
       gsap.fromTo(
         select("[data-backdrop]"),
+        // 배경이 스크롤보다 살짝 느리게 움직이는 시차(패럴랙스)입니다.
         { yPercent: -5 },
         {
           yPercent: 5,
@@ -175,6 +179,7 @@ function Chapter({
     enabled,
   );
 
+  // 대표 상품 정보가 없으면 장면을 그리지 않습니다.
   if (!cover) return null;
   const name = tCategories(`${category}.name`);
 
@@ -184,6 +189,7 @@ function Chapter({
       className={wrapper}
       onFocus={() => {
         // 키보드로 들어오면 가려진 장면을 완전히 펼쳐 보여 줍니다.
+        // 스크롤 연출 때문에 가려져 있던 장면에 키보드 초점이 오면, 그 장면이 펼쳐지는 위치까지 스크롤해 보이게 합니다(키보드 사용자 보호).
         const top = ref.current?.getBoundingClientRect().top;
         if (top === undefined) return;
         scrollToY(window.scrollY + top + window.innerHeight);
