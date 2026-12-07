@@ -6,6 +6,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import { DEMO_MODE } from "@/shared/config";
 
 import { OVERRIDES_KEY, parseCatalogOverrides, type CatalogOverrides } from "./overrides";
+import { readStorage } from "@/shared/lib/storage";
 
 const EMPTY: CatalogOverrides = {};
 let cache: { raw: string | null; value: CatalogOverrides } = { raw: null, value: EMPTY };
@@ -13,12 +14,7 @@ let cache: { raw: string | null; value: CatalogOverrides } = { raw: null, value:
 /** 저장값이 바뀌지 않았으면 같은 객체를 돌려줘 다시 그리지 않습니다. 데모가 꺼진 빌드는 늘 빈 값입니다. */
 function read(): CatalogOverrides {
   if (!DEMO_MODE) return EMPTY;
-  let raw: string | null = null;
-  try {
-    raw = localStorage.getItem(OVERRIDES_KEY);
-  } catch {
-    return EMPTY;
-  }
+  const raw = readStorage(OVERRIDES_KEY);
   if (raw !== cache.raw) {
     let value = EMPTY;
     try {

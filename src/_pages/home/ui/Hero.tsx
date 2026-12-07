@@ -19,12 +19,60 @@ const CUTOUT_RATIO = 1000 / 1250;
 
 const FLOATS = [
   // 왼쪽 제목·꺾쇠 자리를 비우고 오른쪽 절반에 띄웁니다.
-  { slug: "freakshake", top: "13%", left: "47%", width: "9vw", depth: 0.9, front: false, wide: false },
-  { slug: "tiramisu", top: "15%", left: "80%", width: "10vw", depth: 0.6, front: false, wide: false },
-  { slug: "basque-cheesecake", top: "68%", left: "47%", width: "14vw", depth: 1.5, front: true, wide: true },
-  { slug: "pastel-de-nata", top: "62%", left: "77%", width: "16vw", depth: 1.8, front: true, wide: true },
-  { slug: "strawberry-shortcake", top: "40%", left: "88%", width: "7vw", depth: 0.4, front: false, wide: false },
-  { slug: "blueberry-muffin", top: "34%", left: "63%", width: "7vw", depth: 0.5, front: false, wide: false },
+  {
+    slug: "freakshake",
+    top: "13%",
+    left: "47%",
+    width: "9vw",
+    depth: 0.9,
+    front: false,
+    wide: false,
+  },
+  {
+    slug: "tiramisu",
+    top: "15%",
+    left: "80%",
+    width: "10vw",
+    depth: 0.6,
+    front: false,
+    wide: false,
+  },
+  {
+    slug: "basque-cheesecake",
+    top: "68%",
+    left: "47%",
+    width: "14vw",
+    depth: 1.5,
+    front: true,
+    wide: true,
+  },
+  {
+    slug: "pastel-de-nata",
+    top: "62%",
+    left: "77%",
+    width: "16vw",
+    depth: 1.8,
+    front: true,
+    wide: true,
+  },
+  {
+    slug: "strawberry-shortcake",
+    top: "40%",
+    left: "88%",
+    width: "7vw",
+    depth: 0.4,
+    front: false,
+    wide: false,
+  },
+  {
+    slug: "blueberry-muffin",
+    top: "34%",
+    left: "63%",
+    width: "7vw",
+    depth: 0.5,
+    front: false,
+    wide: false,
+  },
 ] as const;
 
 const wrapper = css({ position: "relative", height: "240vh" });
@@ -47,7 +95,8 @@ const glow = css({
   marginBlockStart: "-31vmax",
   marginInlineStart: "-31vmax",
   borderRadius: "50%",
-  background: "radial-gradient(circle, rgba(228, 19, 19, 0.34), rgba(161, 243, 251, 0.1) 45%, transparent 68%)",
+  background:
+    "radial-gradient(circle, rgba(228, 19, 19, 0.34), rgba(161, 243, 251, 0.1) 45%, transparent 68%)",
   pointerEvents: "none",
 });
 // 제목 묶음은 왼쪽에 두고, 꺾쇠 마디와 가로 기준선이 화면 세로 가운데(모바일은 조금 위)를 지나게 합니다.
@@ -154,7 +203,6 @@ export function Hero() {
   const t = useTranslations("hero");
   const rootRef = useRef<HTMLDivElement>(null);
   const bakerRef = useRef<HTMLDivElement>(null);
-  const fallbackRef = useRef<HTMLImageElement>(null);
   const enabled = useMotionEnabled();
   const finePointer = useMediaQuery(MEDIA.finePointer);
   const [webglReady, setWebglReady] = useState(false);
@@ -166,7 +214,8 @@ export function Hero() {
     // 터치 기기는 마우스 시차가 없으므로 WebGL과 그 코드를 받지 않아 첫 화면을 가볍게 합니다.
     if (!enabled || !finePointer || !host || !root) return;
 
-    let disposed = false;
+    const listeners = new AbortController();
+    const { signal } = listeners;
     let bakerRenderer: BakerRenderer | null = null;
     let visible = true;
     const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -201,13 +250,13 @@ export function Hero() {
       .then(({ createBakerRenderer }) => createBakerRenderer(CUTOUT, DEPTH))
       .then((created) => {
         // 텍스처를 받는 사이 컨텍스트를 잃었으면 빈 캔버스 대신 컷아웃 이미지를 그대로 둡니다.
-        if (disposed || created.isContextLost()) {
+        if (signal.aborted || created.isContextLost()) {
           created.destroy();
           return;
         }
         bakerRenderer = created;
         created.canvas.setAttribute("aria-hidden", "true");
-        created.canvas.addEventListener("webglcontextlost", onContextLost);
+        created.canvas.addEventListener("webglcontextlost", onContextLost, { signal });
         host.appendChild(created.canvas);
         resize();
         setWebglReady(true);
@@ -216,16 +265,13 @@ export function Hero() {
       })
       .catch(() => setWebglReady(false));
 
-    window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onPointer, { passive: true, signal });
+    window.addEventListener("resize", resize, { signal });
     return () => {
-      disposed = true;
+      listeners.abort();
       observer.disconnect();
       gsap.ticker.remove(tick);
       gsap.killTweensOf(intro);
-      window.removeEventListener("pointermove", onPointer);
-      window.removeEventListener("resize", resize);
-      bakerRenderer?.canvas.removeEventListener("webglcontextlost", onContextLost);
       bakerRenderer?.destroy();
       setWebglReady(false);
     };
@@ -234,12 +280,11 @@ export function Hero() {
   // 마우스 시차와 스크롤 연출.
   useGsap(
     rootRef,
-    ({ selector }) => {
-      const select = selector ?? (() => []);
+    ({ root, select }) => {
       const bakerEl = bakerRef.current;
-      const floats = select("[data-float]") as HTMLElement[];
-      const lines = select("[data-line]") as HTMLElement[];
-      const [glowEl] = select("[data-glow]") as HTMLElement[];
+      const floats = select("[data-float]");
+      const lines = select("[data-line]");
+      const [glowEl] = select("[data-glow]");
 
       gsap.set(bakerEl, { xPercent: -50 });
       const bakerX = gsap.quickTo(bakerEl, "x", { duration: 1.1, ease: "power3" });
@@ -275,7 +320,13 @@ export function Hero() {
       };
       window.addEventListener("pointermove", onPointer, { passive: true });
 
-      gsap.from(lines, { yPercent: 110, duration: 1.5, ease: "expo.out", stagger: 0.12, delay: 0.1 });
+      gsap.from(lines, {
+        yPercent: 110,
+        duration: 1.5,
+        ease: "expo.out",
+        stagger: 0.12,
+        delay: 0.1,
+      });
       gsap.from(floats, {
         scale: 0.2,
         autoAlpha: 0,
@@ -286,7 +337,7 @@ export function Hero() {
       });
 
       const scroll = gsap.timeline({
-        scrollTrigger: { trigger: rootRef.current, start: "top top", end: "bottom bottom", scrub: 0.7 },
+        scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.7 },
       });
       scroll
         .to(lines[0] ?? {}, { xPercent: -12, opacity: 0.15, ease: "none" }, 0)
@@ -348,7 +399,6 @@ export function Hero() {
         >
           <Image
             unoptimized
-            ref={fallbackRef}
             src={CUTOUT}
             alt=""
             fill

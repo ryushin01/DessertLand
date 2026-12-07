@@ -3,8 +3,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { css } from "styled-system/css";
 
-import { MEDIA, MOTION_PAUSED_KEY } from "@/shared/lib/motion";
 import { gsap } from "@/shared/lib/gsap";
+import { MEDIA, MOTION_PAUSED_KEY } from "@/shared/lib/motion";
+import { readStorage, writeStorage } from "@/shared/lib/storage";
 
 const SEEN_KEY = "dessert-land.intro-seen";
 
@@ -30,14 +31,7 @@ const counter = css({
 
 function shouldSkip(): boolean {
   if (window.matchMedia(`${MEDIA.reducedMotion}, ${MEDIA.coarsePointer}`).matches) return true;
-  try {
-    return (
-      sessionStorage.getItem(SEEN_KEY) === "1" ||
-      localStorage.getItem(MOTION_PAUSED_KEY) === "true"
-    );
-  } catch {
-    return false;
-  }
+  return readStorage(SEEN_KEY, "session") === "1" || readStorage(MOTION_PAUSED_KEY) === "true";
 }
 
 /** 첫 방문에만 나오는 숫자 로더와 막이 열리는 전환입니다. */
@@ -51,11 +45,7 @@ export function IntroCurtain() {
       if (ref.current) ref.current.style.display = "none";
       return;
     }
-    try {
-      sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      // 저장이 막혀 있으면 다음 방문에 다시 재생될 뿐입니다.
-    }
+    writeStorage(SEEN_KEY, "1", "session");
     const value = { count: 0 };
     const timeline = gsap.timeline({ onComplete: () => setDone(true) });
     timeline

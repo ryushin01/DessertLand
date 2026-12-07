@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
 import { css } from "styled-system/css";
 
 import { PRODUCTS } from "@/entities/product";
@@ -63,61 +62,68 @@ const trailImage = css({ objectFit: "cover" });
 
 const TRAIL = PRODUCTS.slice(0, 12);
 
+function followPointer(layer: HTMLDivElement) {
+  const root = layer.parentElement;
+  if (!root) return;
+  const items = Array.from(layer.querySelectorAll<HTMLElement>("[data-trail]"));
+  let index = 0;
+  let lastX = -999;
+  let lastY = -999;
+  const onMove = (event: PointerEvent) => {
+    const rect = root.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (Math.hypot(x - lastX, y - lastY) < 110) return;
+    const dx = x - lastX;
+    lastX = x;
+    lastY = y;
+    const item = items[index % items.length];
+    index += 1;
+    if (!item) return;
+    const { offsetWidth: width, offsetHeight: height } = item;
+    gsap.killTweensOf(item);
+    gsap
+      .timeline()
+      .set(item, {
+        autoAlpha: 1,
+        x: x - width / 2,
+        y: y - height / 2,
+        scale: 0.4,
+        rotation: gsap.utils.clamp(-14, 14, dx * 0.12),
+        zIndex: index,
+      })
+      .to(item, { scale: 1, duration: 0.6, ease: "expo.out" })
+      .to(item, { autoAlpha: 0, scale: 0.8, y: `+=70`, duration: 0.6, ease: "power2.in" }, 0.55);
+  };
+  const listeners = new AbortController();
+  root.addEventListener("pointermove", onMove, { signal: listeners.signal });
+  return () => {
+    listeners.abort();
+    gsap.killTweensOf(items);
+  };
+}
+
 /** 마우스가 지나간 자리에 디저트 사진이 피어올랐다 사라집니다. */
 export function SweetTrail() {
   const t = useTranslations("trail");
-  const ref = useRef<HTMLElement>(null);
   const motion = useMotionEnabled();
   const fine = useMediaQuery(MEDIA.finePointer);
   const enabled = motion && fine;
 
-  useEffect(() => {
-    const root = ref.current;
-    if (!enabled || !root) return;
-    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-trail]"));
-    let index = 0;
-    let lastX = -999;
-    let lastY = -999;
-    const onMove = (event: PointerEvent) => {
-      const rect = root.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      if (Math.hypot(x - lastX, y - lastY) < 110) return;
-      const dx = x - lastX;
-      lastX = x;
-      lastY = y;
-      const item = items[index % items.length];
-      index += 1;
-      if (!item) return;
-      const { offsetWidth: width, offsetHeight: height } = item;
-      gsap.killTweensOf(item);
-      gsap
-        .timeline()
-        .set(item, {
-          autoAlpha: 1,
-          x: x - width / 2,
-          y: y - height / 2,
-          scale: 0.4,
-          rotation: gsap.utils.clamp(-14, 14, dx * 0.12),
-          zIndex: index,
-        })
-        .to(item, { scale: 1, duration: 0.6, ease: "expo.out" })
-        .to(item, { autoAlpha: 0, scale: 0.8, y: `+=70`, duration: 0.6, ease: "power2.in" }, 0.55);
-    };
-    root.addEventListener("pointermove", onMove);
-    return () => {
-      root.removeEventListener("pointermove", onMove);
-      gsap.killTweensOf(items);
-    };
-  }, [enabled]);
-
   return (
-    <section ref={ref} id="trail" className={section}>
+    <section id="trail" className={section}>
       {enabled ? (
-        <div data-trail-layer aria-hidden="true" className={trailLayer}>
+        <div ref={followPointer} data-trail-layer aria-hidden="true" className={trailLayer}>
           {TRAIL.map((product) => (
             <div key={product.slug} data-trail className={trailItem}>
-              <Image unoptimized src={product.image.src} alt="" fill sizes="280px" className={trailImage} />
+              <Image
+                unoptimized
+                src={product.image.src}
+                alt=""
+                fill
+                sizes="280px"
+                className={trailImage}
+              />
             </div>
           ))}
         </div>

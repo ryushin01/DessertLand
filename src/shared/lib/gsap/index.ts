@@ -2,7 +2,7 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useLayoutEffect, type DependencyList, type RefObject } from "react";
+import { useEffectEvent, useLayoutEffect, type RefObject } from "react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -10,17 +10,25 @@ if (typeof window !== "undefined") {
 
 export { gsap, ScrollTrigger };
 
-/** gsap.context로 애니메이션을 묶어 언마운트나 의존성 변경 시 원래 상태로 되돌립니다. */
-export function useGsap(
-  scope: RefObject<HTMLElement | null>,
-  setup: (context: gsap.Context) => void | (() => void),
+export type GsapScope<T extends HTMLElement> = {
+  root: T;
+  select: (query: string) => HTMLElement[];
+};
+
+export function useGsap<T extends HTMLElement>(
+  scope: RefObject<T | null>,
+  setup: (scope: GsapScope<T>) => void | (() => void),
   enabled: boolean,
-  deps: DependencyList = [],
+  resetOn: string | number | boolean = "",
 ): void {
+  const run = useEffectEvent((root: T) =>
+    setup({ root, select: (query) => Array.from(root.querySelectorAll<HTMLElement>(query)) }),
+  );
+
   useLayoutEffect(() => {
-    if (!enabled || !scope.current) return;
-    const context = gsap.context((self) => setup(self), scope.current);
+    const root = scope.current;
+    if (!enabled || !root) return;
+    const context = gsap.context(() => run(root), root);
     return () => context.revert();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, scope, ...deps]);
+  }, [enabled, scope, resetOn]);
 }

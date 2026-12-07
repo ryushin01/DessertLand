@@ -3,6 +3,7 @@ import { atomWithStorage, createJSONStorage } from "jotai/utils";
 import { useSyncExternalStore } from "react";
 
 import { isSavedOrder, type SavedOrder } from "./saved-orders";
+import { readJson } from "@/shared/lib/storage";
 
 const json = createJSONStorage<SavedOrder[]>(() => localStorage);
 
@@ -38,11 +39,7 @@ export const savedOrdersAtom = atomWithStorage<SavedOrder[]>(KEY, [], storage);
 
 /** 저장소의 최신 주문 목록. 서버에서는 빈 목록입니다. */
 function readStoredOrders(): SavedOrder[] {
-  try {
-    return sanitize(JSON.parse(localStorage.getItem(KEY) ?? "[]"), []);
-  } catch {
-    return [];
-  }
+  return sanitize(readJson(KEY) ?? [], []);
 }
 
 /**
@@ -62,12 +59,8 @@ export const updateSavedOrdersAtom = atom(
 const subscribeNothing = () => () => {};
 
 function storedCount(): number {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(value) ? value.filter(isSavedOrder).length : 0;
-  } catch {
-    return 0;
-  }
+  const value = readJson(KEY);
+  return Array.isArray(value) ? value.filter(isSavedOrder).length : 0;
 }
 
 /**

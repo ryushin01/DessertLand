@@ -26,21 +26,18 @@ export function RevealText({ text, as: Tag = "span", className, immediate, id }:
 
   useGsap(
     ref,
-    ({ selector }) => {
-      const chars = selector?.("[data-char]") ?? [];
-      gsap.from(chars, {
+    ({ root, select }) => {
+      gsap.from(select("[data-char]"), {
         yPercent: 115,
         rotate: 6,
         duration: 1.1,
         ease: "expo.out",
         stagger: { each: 0.025, from: "start" },
-        ...(immediate
-          ? {}
-          : { scrollTrigger: { trigger: ref.current, start: "top 88%", once: true } }),
+        ...(immediate ? {} : { scrollTrigger: { trigger: root, start: "top 88%", once: true } }),
       });
     },
     enabled,
-    [text, immediate],
+    `${immediate}|${text}`,
   );
 
   const words = text.split(" ");
@@ -64,4 +61,3 @@ export function RevealText({ text, as: Tag = "span", className, immediate, id }:
     </Tag>
   );
 }
-

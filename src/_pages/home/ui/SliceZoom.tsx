@@ -43,7 +43,12 @@ const title = css({
   lineHeight: "1",
   wordBreak: "var(--word-break)",
 });
-const body = css({ maxWidth: "34rem", fontSize: "1.1rem", lineHeight: "1.55", wordBreak: "var(--word-break)" });
+const body = css({
+  maxWidth: "34rem",
+  fontSize: "1.1rem",
+  lineHeight: "1.55",
+  wordBreak: "var(--word-break)",
+});
 
 /** 글자 안의 사진으로 빨려 들어가는 스크롤 줌입니다. */
 export function SliceZoom() {
@@ -54,10 +59,9 @@ export function SliceZoom() {
 
   useGsap(
     ref,
-    ({ selector }) => {
-      const select = selector ?? (() => []);
+    ({ root, select }) => {
       const timeline = gsap.timeline({
-        scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom bottom", scrub: 0.6 },
+        scrollTrigger: { trigger: root, start: "top top", end: "bottom bottom", scrub: 0.6 },
       });
       timeline
         .fromTo(

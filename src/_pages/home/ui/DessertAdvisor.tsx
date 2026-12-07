@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { css, cx } from "styled-system/css";
 
-import { countryName, formatProductPrice, getProduct } from "@/entities/product";
+import { countryName, formatProductPrice, getProduct, useProductName } from "@/entities/product";
 import { AddToCartButton } from "@/features/add-to-cart";
 import {
   MAX_QUERY_LENGTH,
@@ -136,12 +136,12 @@ const placeholderCard = css({
 
 function PickCard({ pick }: { pick: RecommendedPick }) {
   const t = useTranslations("advisor");
-  const tProducts = useTranslations("products");
+  const productName = useProductName();
   const tShop = useTranslations("shop");
   const locale = useLocale();
   const product = getProduct(pick.slug);
   if (!product) return null;
-  const name = tProducts(`${product.slug}.name` as never) as string;
+  const name = productName(product.slug);
   return (
     <li className={card}>
       <Link href={`/shop/${product.slug}`} className={photo} tabIndex={-1} aria-hidden="true">

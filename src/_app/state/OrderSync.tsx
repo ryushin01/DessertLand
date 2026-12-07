@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
+import { readJson } from "@/shared/lib/storage";
 
 // 반영할 주문이 있을 때만 결과 반영 코드(조회·장바구니 갱신)를 받습니다. 대부분의 방문에는 받지 않습니다.
 const SettleStripeOrders = dynamic(
@@ -15,17 +16,14 @@ const ORDERS_KEY = "dessert-land.orders";
 const subscribeNothing = () => () => {};
 
 function hasUnsettledStripeOrder(): boolean {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(ORDERS_KEY) ?? "[]");
-    return (
-      Array.isArray(value) &&
-      value.some(
-        (order: { kind?: unknown; settled?: unknown }) => order?.kind === "stripe" && order.settled === false,
-      )
-    );
-  } catch {
-    return false;
-  }
+  const value = readJson(ORDERS_KEY);
+  return (
+    Array.isArray(value) &&
+    value.some(
+      (order: { kind?: unknown; settled?: unknown }) =>
+        order?.kind === "stripe" && order.settled === false,
+    )
+  );
 }
 
 /** 결제 뒤 완료 화면으로 돌아오지 못한 주문을 다음 방문 때 장바구니에 반영합니다. */
