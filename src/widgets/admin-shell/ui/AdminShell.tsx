@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { resetCatalog } from "@/entities/admin-catalog";
 import { resetOrders, syncAdminOrders } from "@/entities/admin-order";
@@ -30,14 +30,14 @@ const isCurrent = (pathname: string, href: string) =>
 /** 아래로 210px 넘게 내리면 머리글을 숨기고, 위로 올리면 다시 보여 줍니다(원본 고정 머리글). */
 function useHideOnScroll() {
   const [hidden, setHidden] = useState(false);
-  const last = useRef(0);
   useEffect(() => {
+    let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      const delta = y - last.current;
+      const delta = y - last;
       if (Math.abs(delta) < 8) return;
       setHidden(delta > 0 && y > 210);
-      last.current = y;
+      last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

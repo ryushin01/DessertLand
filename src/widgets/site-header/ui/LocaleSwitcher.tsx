@@ -1,10 +1,18 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { hasLocale, useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { css } from "styled-system/css";
 
-import { LOCALES, LOCALE_COUNTRY_NAMES, LOCALE_LABELS, Link, usePathname, type Locale } from "@/shared/i18n";
+import {
+  LOCALES,
+  LOCALE_COUNTRY_NAMES,
+  LOCALE_LABELS,
+  Link,
+  routing,
+  usePathname,
+  type Locale,
+} from "@/shared/i18n";
 import { Icon } from "@/shared/ui";
 
 import { LocaleFlag } from "./LocaleFlag";
@@ -52,7 +60,8 @@ const label = css({ flex: 1 });
 
 export function LocaleSwitcher() {
   const t = useTranslations("nav");
-  const locale = useLocale() as Locale;
+  const current = useLocale();
+  const locale: Locale = hasLocale(LOCALES, current) ? current : routing.defaultLocale;
   const pathname = usePathname();
   const ref = useRef<HTMLDetailsElement>(null);
   // useSearchParams는 정적 페이지 전체를 동적으로 바꾸므로, 메뉴를 열 때 주소에서 읽습니다.
@@ -68,14 +77,12 @@ export function LocaleSwitcher() {
         details.querySelector("summary")?.focus();
         return;
       }
-      if (!details.contains(event.target as Node)) details.open = false;
+      if (event.target instanceof Node && !details.contains(event.target)) details.open = false;
     };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
+    const listeners = new AbortController();
+    document.addEventListener("pointerdown", close, { signal: listeners.signal });
+    document.addEventListener("keydown", close, { signal: listeners.signal });
+    return () => listeners.abort();
   }, []);
 
   return (

@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 1.4.0 - 2026-12-08
+
+- 기능: 상품 목록에서 분류·찾기·맛·성분 필터를 바꾸면 목록이 React 19.3 `<ViewTransition>`으로 부드럽게 바뀜(옛 목록은 0.16초에 사라지고 새 목록이 아래에서 올라옴). 움직임 줄이기·움직임 멈춤에서는 전환 없이 바로 바뀜. 설정(`next.config.ts`)은 바꾸지 않음
+- 수정: 공개 데모에서 어드민이 상품 이름을 고쳐도 메인 "세계 여행" 카드·추천 카드·담기 알림은 원래 이름을 보이던 것을 고침(모두 `useProductName`). 고치기 전에 실패하는 테스트를 넣음(`AddToCartButton.test.tsx`)
+- 개발: 공용 `useGsap`이 준비 함수를 `useEffectEvent`로 감싸 `eslint-disable`을 없애고, 다시 시작할 조건은 원시값 하나(`resetOn`)로 받으며, 준비 함수에 `root`와 `HTMLElement[]`를 돌려주는 `select`를 넘김(호출부의 `as HTMLElement[]` 단언 6곳 제거)
+- 개발: `useMediaQuery`를 `useSyncExternalStore`로 바꿈(서버·하이드레이션 때 false는 그대로). 상품 스크롤러는 렌더 뒤 ref에 함수를 베끼던 것을 `useEffectEvent`로
+- 개발: 쇼핑몰 커서·마우스 자취·어드민 커서를 React 19 ref 콜백 정리 함수로 바꾸고(ref 4개·이펙트 3개 제거), 리스너는 `AbortController` 하나로 뗌(히어로, 언어 메뉴 포함). 히어로의 쓰지 않던 `fallbackRef`, 언어 메뉴의 `as Locale`·`as Node` 단언 제거
+- 개발: 브라우저 저장소를 안전하게 읽는 코드(`try { localStorage.getItem } catch`)가 9곳에 따로 있던 것을 `shared/lib/storage`(`readStorage`·`readJson`·`parseJson`·`writeStorage`·`removeStorage`)로 모음. 어드민 쓰기는 실패를 삼키지 않도록 그대로 둠
+
 ## 1.3.12 - 2026-12-07
 
 - 의존성: Dependabot 마이너·패치 묶음 14개를 같은 내용으로 반영(@anthropic-ai/sdk 1.13, @sentry/browser 11.17, lenis 1.3.28, next-intl 4.16, stripe 23.2, @pandacss 2.6, storybook·@storybook/* 10.6.8, @testing-library/user-event 14.6.13, vitest·@vitest/coverage-v8 5.1.1). 잠금 파일은 범위 안의 최신 패치로 해결됨

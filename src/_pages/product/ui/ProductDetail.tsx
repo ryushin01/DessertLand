@@ -124,9 +124,8 @@ export function ProductDetail({
 
   useGsap(
     ref,
-    ({ selector }) => {
-      const select = selector ?? (() => []);
-      const [frameEl] = select("[data-frame]") as HTMLElement[];
+    ({ select }) => {
+      const [frameEl] = select("[data-frame]");
       if (!frameEl) return;
       gsap.from(frameEl, { clipPath: "inset(100% 0 0 0)", duration: 1.4, ease: "expo.out" });
       gsap.from(select("[data-rise]"), {
@@ -153,7 +152,7 @@ export function ProductDetail({
       return () => window.removeEventListener("pointermove", onMove);
     },
     motion,
-    [fine],
+    fine,
   );
 
   const name = productName(product.slug);

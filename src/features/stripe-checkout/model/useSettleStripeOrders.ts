@@ -12,6 +12,7 @@ import {
 
 import { lookupOrders } from "../api/lookupOrders";
 import { isSettledState } from "./order-lookup";
+import { readStorage, writeStorage } from "@/shared/lib/storage";
 
 /** 같은 탭에서 너무 자주 묻지 않도록, 결과가 아직 없는 주문은 이 간격이 지나야 다시 묻습니다. */
 export const RECHECK_MS = 10 * 60 * 1000;
@@ -19,20 +20,12 @@ const CHECKED_KEY = "dessert-land.orders-checked";
 
 /** 마지막으로 물은 뒤 다시 물을 수 있을 때까지 남은 시간(밀리초). 0이면 바로 물어도 됩니다. */
 function recheckDelay(now: number): number {
-  try {
-    const checked = Number(sessionStorage.getItem(CHECKED_KEY) ?? 0);
-    return Math.max(0, RECHECK_MS - (now - checked));
-  } catch {
-    return 0;
-  }
+  const checked = Number(readStorage(CHECKED_KEY, "session") ?? 0);
+  return Math.max(0, RECHECK_MS - (now - checked));
 }
 
 function markChecked(now: number): void {
-  try {
-    sessionStorage.setItem(CHECKED_KEY, String(now));
-  } catch {
-    // 저장이 막혀 있으면 다음에 다시 물을 뿐입니다.
-  }
+  writeStorage(CHECKED_KEY, String(now), "session");
 }
 
 /**

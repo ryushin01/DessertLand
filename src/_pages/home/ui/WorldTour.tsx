@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRef, type FocusEvent } from "react";
 import { css } from "styled-system/css";
 
-import { countryName, formatProductPrice } from "@/entities/product";
+import { countryName, formatProductPrice, useProductName } from "@/entities/product";
 import { Link } from "@/shared/i18n";
 import { ScrollTrigger, gsap, useGsap } from "@/shared/lib/gsap";
 import { scrollToY, useMediaQuery, useMotionEnabled } from "@/shared/lib/motion";
@@ -86,7 +86,7 @@ const name = css({
 /** 세로 스크롤을 가로 이동으로 바꾸는 국가별 디저트 여행입니다. */
 export function WorldTour({ stops }: { stops: WorldStop[] }) {
   const t = useTranslations("world");
-  const tProducts = useTranslations("products");
+  const productName = useProductName();
   const tShop = useTranslations("shop");
   const locale = useLocale();
   const ref = useRef<HTMLElement>(null);
@@ -98,10 +98,9 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
 
   useGsap(
     ref,
-    ({ selector }) => {
+    ({ root, select }) => {
       const trackEl = trackRef.current;
-      const root = ref.current;
-      if (!trackEl || !root) return;
+      if (!trackEl) return;
       const distance = () => trackEl.scrollWidth - window.innerWidth;
       const setHeight = () => {
         root.style.height = `${distance() + window.innerHeight}px`;
@@ -120,7 +119,7 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
         },
       });
       triggerRef.current = tween.scrollTrigger ?? null;
-      for (const image of (selector?.("[data-photo]") ?? []) as HTMLElement[]) {
+      for (const image of select("[data-photo]")) {
         gsap.fromTo(
           image,
           { xPercent: -8, scale: 1.2 },
@@ -143,7 +142,6 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
       };
     },
     horizontal,
-    [],
   );
 
   const onFocus = (event: FocusEvent<HTMLElement>) => {
@@ -190,7 +188,7 @@ export function WorldTour({ stops }: { stops: WorldStop[] }) {
                     <span lang="en">{product.coordinates}</span>
                   </span>
                   <span className={name} style={{ display: "block" }}>
-                    {tProducts(`${product.slug}.name` as Parameters<typeof tProducts>[0]) as string}
+                    {productName(product.slug)}
                   </span>
                   <span>{formatProductPrice(product.priceUsd, locale)}</span>
                 </Link>

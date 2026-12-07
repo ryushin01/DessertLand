@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { RECOMMENDATION_LOG_KEY, type RecommendationRecord } from "./log";
 import { readRecommendationLog } from "./read";
 import { createSeedRecommendations } from "./seed";
+import { readStorage } from "@/shared/lib/storage";
 
 type Snapshot = { records: RecommendationRecord[]; local: number } | null;
 
@@ -19,12 +20,7 @@ const subscribe = (callback: () => void) => {
 };
 
 function read(withSeed: boolean): Snapshot {
-  let raw: string | null = null;
-  try {
-    raw = localStorage.getItem(RECOMMENDATION_LOG_KEY);
-  } catch {
-    // 저장소를 못 쓰면 빈 기록입니다.
-  }
+  const raw = readStorage(RECOMMENDATION_LOG_KEY);
   if (cache && cache.raw === raw && cache.withSeed === withSeed) return cache.value;
   const local = readRecommendationLog();
   const records = [...local, ...(withSeed ? createSeedRecommendations(Date.now()) : [])].sort(

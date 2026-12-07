@@ -34,20 +34,20 @@ export function Manifesto() {
 
   useGsap(
     ref,
-    ({ selector }) => {
+    ({ root, select }) => {
       gsap.fromTo(
-        selector?.("[data-word]") ?? [],
+        select("[data-word]"),
         { opacity: 0.45 },
         {
           opacity: 1,
           stagger: 0.05,
           ease: "none",
-          scrollTrigger: { trigger: ref.current, start: "top 70%", end: "bottom 80%", scrub: 0.6 },
+          scrollTrigger: { trigger: root, start: "top 70%", end: "bottom 80%", scrub: 0.6 },
         },
       );
     },
     enabled,
-    [copy],
+    copy,
   );
 
   return (

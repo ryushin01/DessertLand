@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { css, cx } from "styled-system/css";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { css } from "styled-system/css";
 
 import {
   countryName,
@@ -122,24 +122,6 @@ export function ProductScroller({ products }: ProductScrollerProps) {
   // 겹쳐 놓은 사진 16장을 한꺼번에 받지 않도록, 지금 상품과 다음 상품부터 차례로 받습니다.
   const [loaded, setLoaded] = useState(() => new Set(products.slice(0, 2).map(({ slug }) => slug)));
   const listRef = useRef<HTMLUListElement>(null);
-  const activateRef = useRef<(slug: string | undefined) => void>(() => {});
-
-  useEffect(() => {
-    const items = listRef.current?.querySelectorAll<HTMLElement>("[data-slug]");
-    if (!items) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            activateRef.current((entry.target as HTMLElement).dataset.slug);
-          }
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    items.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, [products]);
 
   const activate = (slug: string | undefined) => {
     if (!slug) return;
@@ -153,9 +135,24 @@ export function ProductScroller({ products }: ProductScrollerProps) {
     });
   };
 
+  const onCentered = useEffectEvent((slug: string | undefined) => activate(slug));
+
   useEffect(() => {
-    activateRef.current = activate;
-  });
+    const items = listRef.current?.querySelectorAll<HTMLElement>("[data-slug]");
+    if (!items) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+            onCentered(entry.target.dataset.slug);
+          }
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [products]);
 
   return (
     <div className={root} data-motion-state={motion ? "on" : "off"}>
@@ -224,7 +221,7 @@ export function ProductScroller({ products }: ProductScrollerProps) {
                   </div>
                   <Link
                     href={`/shop/${product.slug}`}
-                    className={cx(nameLink)}
+                    className={nameLink}
                     data-active={active}
                     data-cursor={t("view")}
                   >

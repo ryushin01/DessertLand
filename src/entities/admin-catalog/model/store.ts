@@ -11,6 +11,7 @@ import {
 } from "@/entities/product/@x/admin-catalog";
 
 import { customProductSchema, type CustomProduct } from "./schema";
+import { parseJson, readStorage } from "@/shared/lib/storage";
 
 /** 어드민에서 새로 추가한 상품(이 브라우저). 쇼핑몰의 정적 페이지·서버 가격표에는 없어 쇼핑몰에는 보이지 않습니다. */
 export const CUSTOM_PRODUCTS_KEY = "dessert-land.admin.products";
@@ -20,25 +21,9 @@ const EMPTY: Snapshot = { overrides: {}, custom: [], ready: false };
 const listeners = new Set<() => void>();
 let cache: { key: string; value: Snapshot } | null = null;
 
-const readRaw = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-
-const parseJson = (raw: string | null): unknown => {
-  try {
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-};
-
 function read(): Snapshot {
-  const overridesRaw = readRaw(OVERRIDES_KEY);
-  const customRaw = readRaw(CUSTOM_PRODUCTS_KEY);
+  const overridesRaw = readStorage(OVERRIDES_KEY);
+  const customRaw = readStorage(CUSTOM_PRODUCTS_KEY);
   const key = `${overridesRaw}\u0000${customRaw}`;
   if (cache?.key === key) return cache.value;
   const custom = z.array(customProductSchema).safeParse(parseJson(customRaw));

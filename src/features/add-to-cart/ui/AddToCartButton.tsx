@@ -10,6 +10,7 @@ import {
   cartLinesAtom,
   cartOpenAtom,
 } from "@/entities/cart";
+import { useProductName } from "@/entities/product";
 import { Button, Icon } from "@/shared/ui";
 
 type AddToCartButtonProps = {
@@ -32,7 +33,7 @@ export function AddToCartButton({
   tone,
 }: AddToCartButtonProps) {
   const tCart = useTranslations("cart");
-  const tProducts = useTranslations("products");
+  const productName = useProductName();
   const setLines = useSetAtom(cartLinesAtom);
   const setOpen = useSetAtom(cartOpenAtom);
   const setExcluded = useSetAtom(cartExcludedAtom);
@@ -48,11 +49,7 @@ export function AddToCartButton({
         setLines((lines) => addLine(lines, slug, quantity));
         // 다시 담은 상품은 주문에 넣습니다.
         setExcluded((excluded) => excluded.filter((item) => item !== slug));
-        announce(
-          tCart("added", {
-            name: tProducts(`${slug}.name` as Parameters<typeof tProducts>[0]) as string,
-          }),
-        );
+        announce(tCart("added", { name: productName(slug) }));
         setOpen(true);
       }}
     >

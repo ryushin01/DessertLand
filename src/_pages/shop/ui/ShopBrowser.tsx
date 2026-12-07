@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useDeferredValue, useMemo, useState } from "react";
+import { ViewTransition, useDeferredValue, useMemo, useState } from "react";
 import { css } from "styled-system/css";
 
 import {
@@ -16,6 +16,7 @@ import {
   type Taste,
 } from "@/entities/product";
 import { Link } from "@/shared/i18n";
+import { useMotionEnabled } from "@/shared/lib/motion";
 
 import { NO_FILTERS, filterProducts, hasFilters, type ShopFilters } from "../model/filter-products";
 import { ProductScroller } from "./ProductScroller";
@@ -69,6 +70,7 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
   const tAllergens = useTranslations("allergens");
   const productName = useProductName();
   const locale = useLocale();
+  const motion = useMotionEnabled();
   // 공개 데모: 어드민이 숨긴 상품은 빼고, 고친 가격·성분·맛을 반영합니다(데모가 꺼지면 빈 값).
   const overrides = useCatalogOverrides();
   const products = useMemo(() => applyOverrides(original, overrides), [original, overrides]);
@@ -173,7 +175,13 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
           </Link>
         </p>
       </div>
-      <ProductScroller key={listKey} products={visible} />
+      {motion ? (
+        <ViewTransition key={listKey} enter="shop-list-in" exit="shop-list-out" default="none">
+          <ProductScroller products={visible} />
+        </ViewTransition>
+      ) : (
+        <ProductScroller key={listKey} products={visible} />
+      )}
     </>
   );
 }

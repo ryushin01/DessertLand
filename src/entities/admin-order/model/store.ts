@@ -7,6 +7,7 @@ import { SAVED_ORDERS_KEY, isSavedOrder } from "@/entities/order/@x/admin-order"
 
 import { fromSavedOrder } from "./build";
 import { adminOrderSchema, type AdminOrder } from "./types";
+import { parseJson, readStorage } from "@/shared/lib/storage";
 
 /** 어드민 주문 저장소(이 브라우저). 시드 주문과, 처리 단계를 바꾼 주문이 들어 있습니다. */
 export const ADMIN_ORDERS_KEY = "dessert-land.admin.orders";
@@ -24,38 +25,20 @@ let syncState: SyncState = "pending";
 const listeners = new Set<() => void>();
 let cache: { key: string; value: Snapshot } | null = null;
 
-function readRaw(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 /** 저장된 어드민 주문. 모양이 다른 주문은 하나씩 버립니다. 저장값이 없으면 null. */
 function parseStored(raw: string | null): AdminOrder[] | null {
-  if (!raw) return null;
-  try {
-    const state = stateSchema.safeParse(JSON.parse(raw));
-    if (!state.success) return null;
-    return state.data.orders.flatMap((order) => {
-      const parsed = adminOrderSchema.safeParse(order);
-      return parsed.success ? [parsed.data] : [];
-    });
-  } catch {
-    return null;
-  }
+  const state = stateSchema.safeParse(parseJson(raw));
+  if (!state.success) return null;
+  return state.data.orders.flatMap((order) => {
+    const parsed = adminOrderSchema.safeParse(order);
+    return parsed.success ? [parsed.data] : [];
+  });
 }
 
 function parseShopOrders(raw: string | null): AdminOrder[] {
-  if (!raw) return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    if (!Array.isArray(value)) return [];
-    return value.filter(isSavedOrder).flatMap((order) => fromSavedOrder(order) ?? []);
-  } catch {
-    return [];
-  }
+  const value = parseJson(raw);
+  if (!Array.isArray(value)) return [];
+  return value.filter(isSavedOrder).flatMap((order) => fromSavedOrder(order) ?? []);
 }
 
 /** 저장된 주문에 없는 주문만 더합니다(이미 처리한 주문의 단계·환불 기록을 지키려고). 최신 주문이 앞입니다. */
@@ -75,8 +58,8 @@ function write(orders: readonly AdminOrder[]) {
 }
 
 function read(): Snapshot {
-  const stored = readRaw(ADMIN_ORDERS_KEY);
-  const shop = readRaw(SAVED_ORDERS_KEY);
+  const stored = readStorage(ADMIN_ORDERS_KEY);
+  const shop = readStorage(SAVED_ORDERS_KEY);
   const key = `${stored}\u0000${shop}\u0000${syncState}`;
   if (cache?.key === key) return cache.value;
   // 주문은 서버에서 받아 더합니다(syncAdminOrders). 공개 데모의 시드 주문은 어드민 MSW 워커가 돌려줍니다.

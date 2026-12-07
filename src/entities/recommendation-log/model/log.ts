@@ -1,3 +1,5 @@
+import { readJson, writeStorage } from "@/shared/lib/storage";
+
 /**
  * AI 추천 기록(공개 데모). 고객이 쓴 문장은 남기지 않고, 고른 맛 조건·추천 결과 상품·출처(AI/기본 추천)만 이 브라우저에 남깁니다.
  * 서버 로그에는 아무것도 남기지 않습니다(AGENTS.md 8절). 어드민 "AI 추천 기록" 화면이 읽습니다.
@@ -21,14 +23,10 @@ export const MAX_RECOMMENDATION_RECORDS = 50;
  * 쇼핑몰 번들에 실리므로 여기서는 모양을 검사하지 않고, 읽는 쪽(readRecommendationLog)이 거릅니다.
  */
 export function appendRecommendationRecord(record: RecommendationRecord) {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(RECOMMENDATION_LOG_KEY) ?? "[]");
-    const next = [record, ...(Array.isArray(saved) ? saved : [])].slice(
-      0,
-      MAX_RECOMMENDATION_RECORDS,
-    );
-    localStorage.setItem(RECOMMENDATION_LOG_KEY, JSON.stringify(next));
-  } catch {
-    // 기록은 덤입니다.
-  }
+  const saved = readJson(RECOMMENDATION_LOG_KEY);
+  const next = [record, ...(Array.isArray(saved) ? saved : [])].slice(
+    0,
+    MAX_RECOMMENDATION_RECORDS,
+  );
+  writeStorage(RECOMMENDATION_LOG_KEY, JSON.stringify(next));
 }
