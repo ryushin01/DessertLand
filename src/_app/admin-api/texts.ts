@@ -14,6 +14,7 @@ const isProductTexts = (value: unknown): value is ProductTexts =>
  */
 export async function textsGET(request: NextRequest) {
   const locale = request.nextUrl.searchParams.get("locale") ?? "";
+  // 지원 언어가 아니면 400으로 거절합니다.
   if (!LOCALES.includes(locale as never)) {
     return NextResponse.json({ status: "invalid" }, { status: 400 });
   }
@@ -21,6 +22,7 @@ export async function textsGET(request: NextRequest) {
   const products = messages.products;
   return NextResponse.json(
     { status: "ok", products: isProductTexts(products) ? products : {} },
+    // 공개 문구라 CDN·브라우저가 1시간 동안 저장해도 됩니다.
     { headers: { "cache-control": "public, max-age=3600" } },
   );
 }

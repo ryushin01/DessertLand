@@ -31,6 +31,7 @@ export default function RouteError({ error, reset }: RouteErrorProps) {
 
   useEffect(() => {
     reportError(error);
+    // 오류 화면이 뜨면 제목으로 초점을 옮겨, 키보드·화면 읽기 사용자도 오류가 났다는 것을 바로 알게 합니다(tabIndex=-1이라 코드로만 초점을 받음).
     headingRef.current?.focus();
   }, [error]);
 

@@ -19,6 +19,7 @@ const CustomCursor = dynamic(
  */
 export function DeferredMotion() {
   const finePointer = useMediaQuery(MEDIA.finePointer);
+  // 터치 기기에서는 부드러운 스크롤·커서 코드를 아예 받지 않습니다(위 dynamic import라 렌더하지 않으면 받지도 않음).
   if (!finePointer) return null;
   return (
     <>

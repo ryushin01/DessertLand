@@ -23,6 +23,7 @@ function describe(error: unknown): {
       digest: (error as Error & { digest?: unknown }).digest as string | undefined,
     };
   }
+  // Error 객체가 아닌 값(문자열 등)이 던져져도 보고서를 만들 수 있게 같은 모양으로 바꿉니다.
   return { type: "Error", value: typeof error === "string" ? error : "Non-Error thrown" };
 }
 
@@ -59,6 +60,7 @@ export function buildServerEvent(
       routeType: context.routeType,
       ...(context.renderSource ? { renderSource: context.renderSource } : {}),
     },
+    // 쿼리 문자열(?...)과 해시는 떼고 경로만 보냅니다. 주소에 담긴 개인 정보가 새지 않게 하려는 것입니다.
     request: { method: request.method, url: request.path.split(/[?#]/)[0] },
     ...(digest ? { extra: { digest } } : {}),
   };
@@ -70,6 +72,7 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
   if (!target) return;
   const event = buildServerEvent(error, request, context);
   const envelope = [
+    // Sentry envelope 형식: 줄마다 JSON 하나씩 — ①봉투 머리글 ②항목 머리글 ③실제 이벤트.
     JSON.stringify({ event_id: event.event_id, sent_at: new Date().toISOString() }),
     JSON.stringify({ type: "event" }),
     JSON.stringify(event),

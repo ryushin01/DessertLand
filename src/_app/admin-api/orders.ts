@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
 }
 
 const currency = z.enum(["USD", "KRW", "JPY", "CNY", "EUR", "TRY"]);
+// 채널(stripe·test)에 따라 검사 규칙이 달라지는 환불 요청 본문입니다. 금액 상한으로 터무니없는 값을 막습니다.
 const refundSchema = z.discriminatedUnion("channel", [
   z.object({
     channel: z.literal("stripe"),
@@ -53,6 +54,7 @@ export async function refundPOST(request: NextRequest) {
   if (parsed.data.channel === "test") {
     return NextResponse.json({
       status: "refunded",
+      // 내장 테스트 결제는 실제 환불이 없어 가짜 환불 번호(시각을 36진수로 바꾼 값)만 만듭니다.
       id: `rf_test_${Date.now().toString(36)}`,
       method: "test",
     });
@@ -66,6 +68,7 @@ export async function refundPOST(request: NextRequest) {
     parsed.data.currency,
   );
   return NextResponse.json(
+    // 환불이 성공하면 200, Stripe 쪽 실패면 502로 답합니다.
     result.status === "refunded" ? { ...result, method: "stripe" } : result,
     { status: result.status === "refunded" ? 200 : 502 },
   );

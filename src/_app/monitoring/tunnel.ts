@@ -18,8 +18,10 @@ export async function POST(request: Request): Promise<Response> {
   if (!limiter.take(clientKey(request.headers))) return new Response(null, { status: 429 });
 
   // Content-Length가 없거나 틀려도 상한을 넘기 전에 읽기를 멈추도록, 바이트 수를 세며 읽습니다.
+  // 머리글이 알려 준 크기가 상한을 넘으면 본문을 읽기 전에 바로 거절합니다.
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_ENVELOPE_BYTES) return new Response(null, { status: 413 });
+  // 머리글이 거짓이어도 안전하도록 실제로 읽은 바이트를 세며 상한을 넘으면 중단합니다.
   const body = await readLimited(request, MAX_ENVELOPE_BYTES);
   if (body === "too-large") return new Response(null, { status: 413 });
   if (body === null) return new Response(null, { status: 400 });
@@ -33,6 +35,7 @@ export async function POST(request: Request): Promise<Response> {
     // 아래에서 거절합니다.
   }
   const sent = parseDsn(typeof header?.dsn === "string" ? header.dsn : null);
+  // 묶음 머리글의 DSN이 이 사이트의 것과 다르면 거절해, 다른 프로젝트로 오류를 중계하는 통로로 악용되는 것을 막습니다.
   if (!sent || sent.host !== target.host || sent.projectId !== target.projectId) {
     return new Response(null, { status: 400 });
   }
@@ -76,6 +79,7 @@ async function readLimited(
   } catch {
     return null;
   }
+  // 읽은 조각들을 하나의 연속된 바이트 배열로 합칩니다.
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {
