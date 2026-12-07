@@ -12,6 +12,7 @@ const sanitize = (value: unknown, fallback: SavedOrder[]): SavedOrder[] =>
   Array.isArray(value) ? value.filter(isSavedOrder) : fallback;
 
 /** 읽을 때와, 다른 탭이 바꾼 값을 받을 때(subscribe) 모두 모양을 확인합니다. */
+// 기본 저장소를 감싸서, 읽을 때·구독할 때는 모양을 검사하고 저장이 실패해도 앱이 멈추지 않게 합니다.
 const storage: typeof json = {
   ...json,
   getItem: (key, initialValue) => sanitize(json.getItem(key, initialValue), initialValue),
@@ -51,6 +52,7 @@ function readStoredOrders(): SavedOrder[] {
 export const updateSavedOrdersAtom = atom(
   null,
   (_get, set, update: (orders: SavedOrder[]) => SavedOrder[]): SavedOrder[] => {
+    // 구독자가 없으면 atom이 아직 저장값을 못 읽은 빈 목록일 수 있어, 저장소에서 최신 값을 직접 읽어 그 위에 적용합니다(옛 주문 덮어쓰기 방지).
     set(savedOrdersAtom, update(readStoredOrders()));
     return readStoredOrders();
   },
@@ -70,6 +72,8 @@ function storedCount(): number {
 export function useSavedOrders(): { orders: SavedOrder[]; loaded: boolean } {
   const orders = useAtomValue(savedOrdersAtom);
   // 서버 렌더링과 하이드레이션 중에는 -1입니다.
+  // 저장소에 주문이 실제로 몇 개 있는지 읽습니다(-1은 서버·하이드레이션 중이라 아직 모른다는 뜻).
   const stored = useSyncExternalStore(subscribeNothing, storedCount, () => -1);
+  // 저장소가 비었거나, atom에도 주문이 채워졌다면 읽기가 끝난 것입니다.
   return { orders, loaded: stored === 0 || (stored > 0 && orders.length > 0) };
 }

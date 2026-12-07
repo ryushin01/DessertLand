@@ -24,6 +24,7 @@ export const LOCALE_LABELS: Record<AdminLocale, string> = {
   tr: "튀르키예어",
 };
 
+// 언어 코드별 문구 표. 일부 언어만 채워도 되고(partial), 문구마다 최대 길이를 둡니다.
 const localized = (max: number) =>
   z.partialRecord(z.enum(ADMIN_LOCALES), z.string().trim().max(max));
 
@@ -46,6 +47,7 @@ export const productFormSchema = z.object({
       error: "재고는 0 이상의 정수로 입력하거나, 제한이 없으면 비워 두세요.",
     }),
   hidden: z.boolean(),
+  // 한국어 이름은 필수입니다. 오류는 ko 칸에 붙도록 path를 지정합니다.
   name: localized(80).refine((names) => (names.ko ?? "").length > 0, {
     error: "한국어 이름은 비울 수 없습니다.",
     path: ["ko"],
@@ -95,6 +97,7 @@ export type CustomProduct = z.infer<typeof customProductSchema>;
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const result: Record<string, string> = {};
   for (const issue of error.issues) {
+    // 같은 칸에 오류가 여러 개여도 첫 번째만 보여 줍니다.
     const key = issue.path.join(".");
     if (!(key in result)) result[key] = issue.message;
   }

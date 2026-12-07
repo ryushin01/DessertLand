@@ -15,6 +15,7 @@ const SHIPPING_USD = 8;
 
 /** 같은 씨앗이면 늘 같은 수열(mulberry32). 시드 주문이 새로고침마다 바뀌지 않게 합니다. */
 export function seededRandom(seed: number) {
+  // 씨앗을 부호 없는 32비트 정수로 맞춥니다(>>> 0). 아래 계산은 mulberry32라는 작은 난수 공식으로, 같은 씨앗이면 항상 같은 수열이 나옵니다.
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -28,6 +29,7 @@ export function seededRandom(seed: number) {
 /** 주문 줄의 금액을 그 언어 통화로 계산합니다(쇼핑몰 결제와 같은 규칙). */
 export function priceLines(lines: readonly { slug: string; quantity: number }[], locale: string) {
   const currency = currencyForLocale(locale);
+  // 카탈로그에서 사라진 상품은 건너뛰고(빈 배열), 있는 상품만 그 통화의 단가로 줄을 만듭니다.
   const items: OrderLine[] = lines.flatMap((line) => {
     const product = getProduct(line.slug);
     return product
@@ -42,6 +44,7 @@ export function priceLines(lines: readonly { slug: string; quantity: number }[],
   });
   const subtotal = items.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const shipping = items.length > 0 ? shippingInCurrency(currency) : 0;
+  // 대시보드가 합산할 수 있도록 통화와 무관하게 달러 기준 합계도 따로 계산합니다.
   const totalUsd =
     lines.reduce((sum, line) => sum + (getProduct(line.slug)?.priceUsd ?? 0) * line.quantity, 0) +
     (items.length > 0 ? SHIPPING_USD : 0);
@@ -56,6 +59,7 @@ export function priceLines(lines: readonly { slug: string; quantity: number }[],
 
 /** 오래된 주문일수록 다음 단계로 많이 나아가 있습니다. */
 function statusForAge(ageDays: number, roll: number): OrderStatus {
+  // roll은 0~1 사이 난수입니다. 5%는 취소, 오래된 주문 중 일부는 환불 등으로 나눠 현실감 있는 분포를 만듭니다.
   if (roll < 0.05) return "cancelled";
   if (ageDays > 6) return roll < 0.1 ? "refunded" : "delivered";
   if (ageDays > 3) return "shipped";
@@ -72,6 +76,7 @@ function historyFor(status: OrderStatus, createdAt: number) {
       { status, at: createdAt + DAY / 2 },
     ];
   }
+  // 현재 단계까지 거친 단계들을 하루 간격으로 기록합니다(결제 → 준비 → 배송 → 완료).
   return FLOW.slice(0, FLOW.indexOf(status) + 1).map((item, index) => ({
     status: item,
     at: createdAt + index * DAY,
@@ -89,17 +94,20 @@ export function createSeedOrders(now: number, count = 72): AdminOrder[] {
   const popular = PRODUCTS.slice(0, 40);
   const orders: AdminOrder[] = [];
   for (let index = 0; index < count; index += 1) {
+    // 1.3제곱을 해 최근 주문이 더 많이 나오게 치우칩니다(진짜 쇼핑몰처럼).
     const ageDays = Math.floor(Math.pow(random(), 1.3) * 30);
     const createdAt = now - ageDays * DAY - Math.floor(random() * DAY * 0.9);
     const locale = random() < 0.45 ? "ko" : pick(LOCALES);
     const lineCount = 1 + Math.floor(random() * 3);
     const slugs = new Set<string>();
+    // 한 주문 안에 같은 상품이 겹치지 않도록 Set에 서로 다른 상품이 필요한 수만큼 모일 때까지 고릅니다.
     while (slugs.size < lineCount) slugs.add(pick(random() < 0.7 ? popular : PRODUCTS).slug);
     const priced = priceLines(
       [...slugs].map((slug) => ({ slug, quantity: 1 + Math.floor(random() * 3) })),
       locale,
     );
     const status = statusForAge(ageDays, random());
+    // 숫자를 16진수 대문자로 바꿔 뒤 6자리만 쓴 가짜 주문 번호입니다.
     const orderNo = `DL-${(0x5a0000 + index * 7919).toString(16).toUpperCase().slice(-6)}`;
     orders.push({
       id: orderNo,
@@ -136,6 +144,7 @@ export function createSeedOrders(now: number, count = 72): AdminOrder[] {
 export function fromSavedOrder(order: SavedOrder): AdminOrder | null {
   const lines = order.items ?? [];
   if (lines.length === 0) return null;
+  // Stripe 주문은 언어를 저장하지 않아 한국어 가격으로 보여 줍니다.
   const locale = order.kind === "demo" ? order.locale : "ko";
   const priced = priceLines(lines, locale);
   if (priced.items.length === 0) return null;

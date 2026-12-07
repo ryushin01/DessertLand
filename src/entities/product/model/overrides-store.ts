@@ -9,12 +9,14 @@ import { OVERRIDES_KEY, parseCatalogOverrides, type CatalogOverrides } from "./o
 import { readStorage } from "@/shared/lib/storage";
 
 const EMPTY: CatalogOverrides = {};
+// 마지막으로 읽은 저장 문자열과 그 해석 결과를 기억해 둡니다. useSyncExternalStore는 같은 값이면 같은 참조를 원하기 때문입니다.
 let cache: { raw: string | null; value: CatalogOverrides } = { raw: null, value: EMPTY };
 
 /** 저장값이 바뀌지 않았으면 같은 객체를 돌려줘 다시 그리지 않습니다. 데모가 꺼진 빌드는 늘 빈 값입니다. */
 function read(): CatalogOverrides {
   if (!DEMO_MODE) return EMPTY;
   const raw = readStorage(OVERRIDES_KEY);
+  // 저장 문자열이 바뀐 경우에만 다시 해석합니다.
   if (raw !== cache.raw) {
     let value = EMPTY;
     try {
@@ -43,6 +45,7 @@ export function useProductName() {
   const locale = useLocale();
   const overrides = useCatalogOverrides();
   // 목록 거르기(useMemo)의 의존값으로 쓰이므로 재료가 같으면 같은 함수를 돌려줍니다.
+  // 의존값이 같으면 같은 함수를 돌려줘 이 함수를 쓰는 useMemo가 불필요하게 다시 계산되지 않게 합니다.
   return useCallback(
     (slug: string) =>
       overrides[slug]?.name?.[locale] || (t(`${slug}.name` as Parameters<typeof t>[0]) as string),

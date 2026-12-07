@@ -13,6 +13,7 @@ let cache: { raw: string | null; withSeed: boolean; value: Snapshot } | null = n
 
 const subscribe = (callback: () => void) => {
   const onStorage = (event: StorageEvent) => {
+    // key가 null이면 저장소 전체를 비운 경우이므로 이때도 다시 읽습니다.
     if (event.key === null || event.key === RECOMMENDATION_LOG_KEY) callback();
   };
   window.addEventListener("storage", onStorage);
@@ -23,6 +24,7 @@ function read(withSeed: boolean): Snapshot {
   const raw = readStorage(RECOMMENDATION_LOG_KEY);
   if (cache && cache.raw === raw && cache.withSeed === withSeed) return cache.value;
   const local = readRecommendationLog();
+  // 이 브라우저의 기록에 (데모일 때) 시드 기록을 더해 최신순으로 정렬합니다.
   const records = [...local, ...(withSeed ? createSeedRecommendations(Date.now()) : [])].sort(
     (a, b) => b.at - a.at,
   );

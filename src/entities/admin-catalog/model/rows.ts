@@ -50,12 +50,14 @@ export function buildRows(
   custom: readonly CustomProduct[],
   names: Record<string, { name: string }> | null,
 ): AdminProductRow[] {
+  // 원본 상품에 맛 정보를 붙입니다.
   const base = PRODUCTS.map((product) => ({
     ...product,
     image: product.image.src as string | null,
     tastes: productTastes(product.slug),
     custom: false,
   }));
+  // 어드민에서 새로 추가한 상품: 사진·성분·맛이 없는 상태로 시작합니다.
   const added = custom.map((product) => ({
     ...product,
     image: null,
@@ -67,6 +69,7 @@ export function buildRows(
     const override = overrides[product.slug];
     return {
       slug: product.slug,
+      // 이름 우선순위: 어드민이 고친 한국어 이름 → 메시지 파일의 이름 → slug.
       name: override?.name?.ko || names?.[product.slug]?.name || product.slug,
       category: product.category,
       country: product.country,
@@ -79,6 +82,7 @@ export function buildRows(
       // 새 상품은 쇼핑몰의 정적 페이지·서버 가격표에 없어 늘 숨김(어드민에만 보임)입니다.
       hidden: product.custom || (override?.hidden ?? false),
       custom: product.custom,
+      // 수정값이 하나라도 저장돼 있으면 "수정됨"으로 표시합니다.
       edited: override !== undefined && Object.keys(override).length > 0,
       allergens: override?.allergens ?? product.allergens,
       tastes: override?.tastes ?? product.tastes,
@@ -100,6 +104,7 @@ export function filterRows(
   rows: readonly AdminProductRow[],
   query: ProductQuery,
 ): AdminProductRow[] {
+  // 찾는 글자는 앞뒤 공백을 없애고 소문자로 맞춰 대소문자 구분 없이 비교합니다.
   const text = query.text.trim().toLowerCase();
   return rows.filter(
     (row) =>

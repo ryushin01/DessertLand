@@ -24,6 +24,7 @@ export const MAX_RECOMMENDATION_RECORDS = 50;
  */
 export function appendRecommendationRecord(record: RecommendationRecord) {
   const saved = readJson(RECOMMENDATION_LOG_KEY);
+  // 새 기록을 맨 앞에 넣고 최대 50개까지만 남겨 저장 공간이 커지지 않게 합니다.
   const next = [record, ...(Array.isArray(saved) ? saved : [])].slice(
     0,
     MAX_RECOMMENDATION_RECORDS,
