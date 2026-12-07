@@ -24,12 +24,14 @@ export function RecommendationsView() {
   const records = snapshot?.records ?? null;
   const names = useProductTexts("ko");
 
+  // AI·기본 추천 횟수와, 가장 자주 추천된 상품 5개를 한 번에 집계합니다.
   const summary = useMemo(() => {
     if (!records) return null;
     const ai = records.filter((record) => record.source === "ai").length;
     const counts = new Map<string, number>();
     for (const record of records)
       for (const slug of record.picks) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+    // 추천 횟수가 많은 순으로 정렬해 상위 5개만 씁니다.
     const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     return { ai, basic: records.length - ai, top };
   }, [records]);

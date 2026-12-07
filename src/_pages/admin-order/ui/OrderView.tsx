@@ -54,6 +54,7 @@ function RefundDialog({ order, open, onClose, onDone }: RefundDialogProps) {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // "1,000"처럼 쉼표가 든 입력도 숫자로 읽습니다.
     const value = Number(amount.replace(/,/g, ""));
     const next: typeof errors = {};
     if (!amount.trim() || !Number.isFinite(value) || value <= 0) {
@@ -64,9 +65,11 @@ function RefundDialog({ order, open, onClose, onDone }: RefundDialogProps) {
     if (!reason.trim()) next.reason = "환불 사유를 적어 주세요.";
     else if (reason.length > 200) next.reason = "사유는 200자 이하로 적어 주세요.";
     setErrors(next);
+    // 금액 오류가 있으면 그 칸으로, 사유 오류만 있으면 사유 칸으로 초점을 옮기고 요청을 보내지 않습니다.
     if (next.amount) return amountRef.current?.focus();
     if (next.reason) return reasonRef.current?.focus();
     setPending(true);
+    // 서버에 환불을 요청합니다. 성공해야만 아래에서 주문 기록에 반영합니다(실패하면 돈이 나가지 않았음을 안내).
     const record = await requestRefund(order, value, reason.trim());
     setPending(false);
     if (record === "failed") {
@@ -75,6 +78,7 @@ function RefundDialog({ order, open, onClose, onDone }: RefundDialogProps) {
       });
       return;
     }
+    // 환불 기록을 주문에 더합니다. 문자열이 돌아오면 허용되지 않는 환불(오류 코드)입니다.
     const updated = applyRefund(order, record);
     if (typeof updated === "string") {
       setErrors({ amount: "이 주문은 더 환불할 수 없습니다." });
@@ -130,6 +134,7 @@ export function OrderView({ id }: { id: string }) {
   const order = orders.find((item) => item.id === id);
   const [refundOpen, setRefundOpen] = useState(false);
   // 열 때마다 새 대화상자(입력값 초기화). 닫을 때는 그대로 두어 <dialog>가 닫히며 트리거로 초점을 돌려줍니다.
+  // 환불 대화상자를 열 때마다 key를 바꿔 새로 만들어, 지난번에 입력한 값이 남지 않게 합니다.
   const [refundKey, setRefundKey] = useState(0);
   const [message, setMessage] = useState("");
 
