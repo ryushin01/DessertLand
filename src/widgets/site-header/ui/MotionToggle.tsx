@@ -28,6 +28,7 @@ export function MotionToggle() {
       className={button}
       aria-label={label}
       title={label}
+      // 움직임 멈춤 설정을 뒤집고 저장소에 남깁니다(KWCAG 6.2.2: 사용자가 움직임을 멈출 수 있어야 함).
       onClick={() => setPaused(!paused)}
     >
       <Icon name={paused ? "play" : "pause"} />

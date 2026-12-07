@@ -9,7 +9,9 @@ function followMouse(cursor: HTMLDivElement) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (!fine.matches || reduced.matches) return;
   const onMove = (event: PointerEvent) => {
+    // 펜·터치 입력은 무시하고 마우스일 때만 커서를 움직입니다.
     if (event.pointerType !== "mouse") return;
+    // left/top 대신 transform으로 옮겨 레이아웃 계산 없이 GPU로 부드럽게 움직입니다.
     cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
     cursor.dataset.visible = "true";
     cursor.dataset.active = String(
@@ -22,6 +24,7 @@ function followMouse(cursor: HTMLDivElement) {
   const listeners = new AbortController();
   const { signal } = listeners;
   window.addEventListener("pointermove", onMove, { passive: true, signal });
+  // 마우스가 창 밖으로 나가면 커서를 숨깁니다.
   document.documentElement.addEventListener("pointerleave", onLeave, { signal });
   return () => listeners.abort();
 }

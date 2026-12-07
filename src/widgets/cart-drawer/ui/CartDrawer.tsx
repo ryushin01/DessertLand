@@ -21,6 +21,7 @@ import { Link } from "@/shared/i18n";
 import { getLenis } from "@/shared/lib/motion";
 import { Icon, QuantityStepper, buttonRecipe } from "@/shared/ui";
 
+// 서랍은 네이티브 <dialog>입니다. 오른쪽 끝에 붙여 화면 전체 높이로 열고, 열릴 때(open) 옆에서 밀려 들어옵니다.
 const dialog = css({
   position: "fixed",
   insetBlock: 0,
@@ -66,6 +67,7 @@ const body = css({
 const row = css({
   display: "grid",
   // 고르기 체크박스, 사진, 이름과 수량, 금액과 삭제
+  // 한 줄의 네 칸: 고르기 체크박스 · 사진 · 이름과 수량 · 금액과 삭제 버튼.
   gridTemplateColumns: { base: "36px 56px 1fr auto", sm: "44px 76px 1fr auto" },
   gap: { base: "10px", sm: "14px" },
   alignItems: "start",
@@ -146,10 +148,12 @@ export function CartDrawer() {
   // 서랍의 설명으로 연결해 열릴 때 제목과 함께 읽히게 합니다. 닫으면 비웁니다.
   const [announcement, setAnnouncement] = useAtom(cartAnnouncementAtom);
   // 목록은 담은 상품 전체, 합계와 주문은 고른 상품만 계산합니다.
+  // 목록은 담은 상품 전체(체크 해제한 것도 보임)를, 합계·결제는 체크한 상품만 계산합니다.
   const summary = useCartSummary("all");
   const selected = useCartSummary("selected");
   const allSlugs = summary.lines.map(({ product }) => product.slug);
   const selectedCount = selected.lines.length;
+  // 체크하면 "제외 목록"에서 빼고, 해제하면 목록에 더합니다(기본값이 "모두 주문"이라 제외한 것만 기억).
   const toggle = (slug: string, on: boolean) =>
     setExcluded((current) => (on ? current.filter((item) => item !== slug) : [...current, slug]));
   const ref = useRef<HTMLDialogElement>(null);
@@ -158,7 +162,9 @@ export function CartDrawer() {
     const element = ref.current;
     if (!element) return;
     if (open && !element.open) {
+      // showModal()은 바깥을 비활성(inert)으로 만들고 초점을 서랍 안에 가둡니다.
       element.showModal();
+      // 서랍이 열려 있는 동안 뒤 화면이 스크롤되지 않게 부드러운 스크롤을 멈춥니다.
       getLenis()?.stop();
     } else if (!open && element.open) {
       element.close();
@@ -180,6 +186,7 @@ export function CartDrawer() {
           getLenis()?.start();
         }}
         onClick={(event) => {
+          // 서랍 바깥(배경, ::backdrop)을 누르면 닫습니다. 서랍 안쪽 클릭은 target이 다른 요소라 닫히지 않습니다.
           if (event.target === ref.current) setOpen(false);
         }}
       >
@@ -199,6 +206,7 @@ export function CartDrawer() {
             <Icon name="cross" />
           </button>
         </div>
+        {/* 목록 안에서는 Lenis가 스크롤을 가로채지 않고 브라우저 기본 스크롤을 쓰게 합니다. */}
         <div className={body} data-lenis-prevent>
           {summary.lines.length === 0 ? (
             <div className={empty}>
@@ -216,6 +224,7 @@ export function CartDrawer() {
                   checked={selectedCount === allSlugs.length}
                   ref={(input) => {
                     if (input)
+                      // 일부만 골랐을 때 "전체 선택" 칸을 반쯤 채운 모양(indeterminate)으로 보여 줍니다. HTML 속성이 아니라 DOM 속성이라 ref로 설정합니다.
                       input.indeterminate = selectedCount > 0 && selectedCount < allSlugs.length;
                   }}
                   onChange={(event) => setExcluded(event.target.checked ? [] : allSlugs)}
@@ -267,6 +276,7 @@ export function CartDrawer() {
                           aria-label={t("remove", { name })}
                           onClick={() => {
                             setLines((lines) => removeLine(lines, product.slug));
+                            // 삭제한 상품이 "제외 목록"에 남지 않도록 같이 정리합니다.
                             toggle(product.slug, true);
                           }}
                         >
