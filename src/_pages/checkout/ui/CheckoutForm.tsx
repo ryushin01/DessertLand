@@ -54,6 +54,7 @@ const methodOption = css({
   "& input": { width: "20px", height: "20px", accentColor: "#a1f3fb" },
 });
 
+// 입력칸 정의 표입니다. autoComplete를 달아 브라우저가 이름·이메일·주소를 자동 완성할 수 있게 합니다(접근성).
 const FIELDS = [
   { name: "name", type: "text", autoComplete: "name" },
   { name: "email", type: "email", autoComplete: "email" },
@@ -80,6 +81,7 @@ export function CheckoutForm({ items, total, onPaid }: CheckoutFormProps) {
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [pending, setPending] = useState(false);
+  // 빠른 연속 클릭에도 중복 결제가 되지 않도록, 즉시 바뀌는 ref로 잠급니다.
   const pendingRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
@@ -87,6 +89,7 @@ export function CheckoutForm({ items, total, onPaid }: CheckoutFormProps) {
 
   // 버튼이 다시 활성화된 뒤에 초점을 돌려줘야 키보드 사용자가 바로 재시도할 수 있습니다.
   useEffect(() => {
+    // 결제 실패 안내가 뜬 뒤 버튼이 다시 켜지면 거기로 초점을 돌려, 키보드 사용자가 바로 다시 시도할 수 있게 합니다.
     if (!pending && notice) payButtonRef.current?.focus();
   }, [pending, notice]);
 
@@ -102,6 +105,7 @@ export function CheckoutForm({ items, total, onPaid }: CheckoutFormProps) {
     const nextErrors = validateCheckout(data);
     setErrors(nextErrors);
     setNotice(null);
+    // 오류가 있는 첫 칸을 찾아 그 칸으로 초점을 옮깁니다(오류 위치를 바로 알 수 있게).
     const firstInvalid = FIELDS.find(({ name }) => nextErrors[name]);
     if (firstInvalid) {
       formRef.current?.querySelector<HTMLInputElement>(`[name=${firstInvalid.name}]`)?.focus();
@@ -115,6 +119,7 @@ export function CheckoutForm({ items, total, onPaid }: CheckoutFormProps) {
     pendingRef.current = true;
     setPending(true);
     try {
+      // 금액은 서버가 다시 계산하므로, 화면이 알고 있는 금액(expectedTotal)을 함께 보내 서로 다르면 거절받습니다.
       const result = await requestPayment({ items, method, locale, expectedTotal: total, outcome });
       if (result.status === "approved") {
         // 승인되면 완료 화면으로 바뀌므로 잠금을 풀지 않아, 그사이 다시 결제할 수 없게 합니다.
@@ -132,6 +137,7 @@ export function CheckoutForm({ items, total, onPaid }: CheckoutFormProps) {
     setPending(false);
   };
 
+  // 테스트 결제창에서 고른 결과(승인·실패·취소)를 받아 처리합니다.
   const resolveDialog = (outcome: TestOutcome | "cancel") => {
     setDialogOpen(false);
     if (outcome === "cancel") {

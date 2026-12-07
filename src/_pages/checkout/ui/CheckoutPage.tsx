@@ -18,6 +18,7 @@ type CheckoutPageProps = {
 export async function generateMetadata({ params }: CheckoutPageProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "checkout" });
+  // 결제 화면은 검색 결과에 나오지 않게 합니다.
   return { title: `${t("metaTitle")} | Dessert Land`, robots: { index: false } };
 }
 

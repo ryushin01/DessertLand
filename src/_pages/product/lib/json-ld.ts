@@ -43,5 +43,6 @@ export function productJsonLd({
       itemCondition: "https://schema.org/NewCondition",
     },
   };
+  // JSON 안의 "<"를 \u003c로 바꿔, 내용에 "</script>"가 있어도 script 태그가 중간에 닫히는 일(XSS)이 없게 합니다.
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

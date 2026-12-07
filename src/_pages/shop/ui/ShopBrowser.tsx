@@ -53,6 +53,7 @@ const advisorLink = css({
   _hover: { color: "caramel" },
 });
 
+// 목록에 값이 있으면 빼고 없으면 더하는 범용 토글입니다(맛·성분 선택에 함께 씀).
 const toggle = <T,>(list: readonly T[], value: T): T[] =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 
@@ -73,9 +74,11 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
   const motion = useMotionEnabled();
   // 공개 데모: 어드민이 숨긴 상품은 빼고, 고친 가격·성분·맛을 반영합니다(데모가 꺼지면 빈 값).
   const overrides = useCatalogOverrides();
+  // 공개 데모에서 어드민이 숨기거나 고친 값을 반영합니다. 재료가 같으면 다시 계산하지 않습니다.
   const products = useMemo(() => applyOverrides(original, overrides), [original, overrides]);
   const [filters, setFilters] = useState<ShopFilters>(NO_FILTERS);
   // 입력하는 동안 목록 다시 그리기가 글자 입력을 막지 않게 합니다.
+  // 입력은 즉시 반영하고, 무거운 목록 거르기·그리기는 한 박자 늦춰 글자 입력이 끊기지 않게 합니다.
   const deferred = useDeferredValue(filters);
 
   const visible = useMemo(
@@ -83,10 +86,12 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
       filterProducts(products, deferred, {
         name: productName,
         country: (product) => countryName(product.country, locale),
+        // 맛은 어드민이 고친 값이 있으면 그것을, 없으면 서버가 넘겨 준 기본 맛 표를 씁니다.
         tastes: (slug) => overrides[slug]?.tastes ?? tastesBySlug[slug] ?? [],
       }),
     [products, deferred, productName, locale, tastesBySlug, overrides],
   );
+  // 분류·검색어·맛·성분이 바뀔 때마다 달라지는 키입니다. 키가 바뀌면 React가 목록을 새로 만들어 화면 전환(ViewTransition)이 일어납니다.
   const listKey = `${categoryKey}|${deferred.query.trim()}|${deferred.tastes.join()}|${deferred.excluded.join()}`;
 
   return (

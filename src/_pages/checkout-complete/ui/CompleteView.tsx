@@ -30,6 +30,7 @@ export function CompleteView({ order }: CompleteViewProps) {
   const settle = useSetAtom(settleStripeOrdersAtom);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // 장바구니 주문이면 서버가 세션에서 읽은 상품, 바로 구매면 빈 목록입니다.
+  // 배열을 문자열로 바꿔 의존값으로 씁니다(배열은 매번 새 객체라 이펙트가 불필요하게 다시 도는 것을 막음).
   const purchased = order?.purchased.join(",") ?? "";
   const sessionId = order?.sessionId;
 

@@ -75,6 +75,7 @@ export function CheckoutView({ buyNow, stripeEnabled, canceled }: CheckoutViewPr
   const setCart = useSetAtom(cartLinesAtom);
   // 주문 목록을 구독하지 않는 화면이라, 저장소의 최신 목록 위에 더하는 갱신 atom을 씁니다.
   const updateSavedOrders = useSetAtom(updateSavedOrdersAtom);
+  // "바로 구매"면 그 상품 하나만, 아니면 장바구니에서 고른 상품으로 금액을 계산합니다.
   const buyNowSummary = useMemo(
     () => (buyNow ? summarizeCart([buyNow], locale, overrides) : null),
     [buyNow, locale, overrides],
@@ -83,14 +84,17 @@ export function CheckoutView({ buyNow, stripeEnabled, canceled }: CheckoutViewPr
   const items = summary.lines.map(({ product, quantity }) => ({ slug: product.slug, quantity }));
   const [order, setOrder] = useState<PaidOrder | null>(null);
   // Stripe에 닿지 못하면 내장 테스트 결제로 바꿔, 오프라인에서도 결제 흐름을 끝까지 보여 줍니다.
+  // Stripe에 닿지 못하면 true로 바꿔 내장 테스트 결제 폼으로 대신합니다.
   const [stripeDown, setStripeDown] = useState(false);
   const stripeActive = stripeEnabled && !stripeDown;
   const successRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    // 결제가 끝나 화면이 바뀌면 제목으로 초점을 옮겨 키보드·화면 읽기 사용자가 완료를 알 수 있게 합니다.
     if (order) successRef.current?.focus();
   }, [order]);
 
+  // 내장 테스트 결제가 승인되면: 완료 화면으로 바꾸고, 장바구니 주문이면 산 상품을 장바구니에서 빼고, 주문 내역에 남깁니다.
   const onPaid = (paid: PaidOrder) => {
     setOrder(paid);
     // 바로 구매는 장바구니를 건드리지 않고, 장바구니 주문은 고른 상품만 뺍니다.

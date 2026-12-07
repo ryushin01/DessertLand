@@ -17,13 +17,16 @@ export const NO_FILTERS: ShopFilters = { query: "", excluded: [], tastes: [] };
  * 튀르키예어의 점 없는 ı도 i로 맞춥니다(튀르키예어 환경에서 "VANILLA"가 "vanılla"가 되어 영문 이름을 못 찾던 문제).
  */
 export function foldText(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .normalize("NFC")
-    .toLowerCase()
-    .replaceAll("ı", "i")
-    .trim();
+  return (
+    text
+      // 악센트가 붙은 글자(é)를 "기본 글자 + 결합 부호"로 풀어, 아래 줄에서 결합 부호만 지우기 위한 단계입니다.
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .normalize("NFC")
+      .toLowerCase()
+      .replaceAll("ı", "i")
+      .trim()
+  );
 }
 
 type Words = {
@@ -38,8 +41,10 @@ export function filterProducts(
   { query, excluded, tastes }: ShopFilters,
   words: Words,
 ): Product[] {
+  // 찾는 글자를 한 번만 정리해 두고(대소문자·악센트 제거) 상품마다 비교합니다.
   const needle = foldText(query);
   return products.filter((product) => {
+    // 빼고 싶은 성분이 하나라도 든 상품은 먼저 제외합니다.
     if (product.allergens.some((allergen) => excluded.includes(allergen))) return false;
     if (tastes.length > 0 && !words.tastes(product.slug).some((taste) => tastes.includes(taste))) {
       return false;

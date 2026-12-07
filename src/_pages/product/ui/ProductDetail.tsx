@@ -113,8 +113,10 @@ export function ProductDetail({
   // 공개 데모: 어드민이 고친 이름·설명·가격·할인·재고·숨김을 반영합니다(데모가 꺼지면 원래 상품 그대로).
   const override = useCatalogOverrides()[original.slug];
   const product = applyOverride(original, override);
+  // 어드민이 숨긴 상품은 "판매하지 않음", 재고 0이면 "품절", 아니면 null(구매 가능)입니다.
   const unavailable = override?.hidden ? "unavailable" : product.soldOut ? "soldOut" : null;
   // 설명은 클라이언트 메시지에 싣지 않아(용량) 서버가 넘긴 원래 설명이 기본값입니다.
+  // 설명 우선순위: 어드민이 이 언어로 고친 설명 → 서버가 번역해 넘긴 원래 설명.
   const descriptionText = override?.description?.[locale] || originalDescription;
   const tAllergens = useTranslations("allergens");
   const [quantity, setQuantity] = useState(1);
@@ -127,6 +129,7 @@ export function ProductDetail({
     ({ select }) => {
       const [frameEl] = select("[data-frame]");
       if (!frameEl) return;
+      // 사진 액자가 아래에서 위로 펼쳐지는 등장 효과입니다.
       gsap.from(frameEl, { clipPath: "inset(100% 0 0 0)", duration: 1.4, ease: "expo.out" });
       gsap.from(select("[data-rise]"), {
         y: 28,
@@ -136,6 +139,7 @@ export function ProductDetail({
         ease: "expo.out",
         delay: 0.25,
       });
+      // 마우스가 없는 기기(터치)는 아래의 기울이기 효과를 건너뜁니다.
       if (!fine) return;
       const rotY = gsap.quickTo(frameEl, "rotationY", { duration: 0.8, ease: "power3" });
       const rotX = gsap.quickTo(frameEl, "rotationX", { duration: 0.8, ease: "power3" });
@@ -143,8 +147,10 @@ export function ProductDetail({
         const rect = frameEl.getBoundingClientRect();
         const nx = (event.clientX - rect.left) / rect.width;
         const ny = (event.clientY - rect.top) / rect.height;
+        // 마우스 위치에 따라 사진 액자를 최대 14°·10° 기울이는 3D 효과입니다. clamp는 값이 -1~1을 넘지 않게 합니다.
         rotY(gsap.utils.clamp(-1, 1, nx - 0.5) * 14);
         rotX(gsap.utils.clamp(-1, 1, 0.5 - ny) * 10);
+        // 마우스 위치를 CSS 변수로 넘겨 빛 반사(shine)가 마우스를 따라오게 합니다.
         frameEl.style.setProperty("--shine-x", `${nx * 100}%`);
         frameEl.style.setProperty("--shine-y", `${ny * 100}%`);
       };
