@@ -12,6 +12,7 @@ import { parseJson, readStorage } from "@/shared/lib/storage";
 /** 어드민 주문 저장소(이 브라우저). 시드 주문과, 처리 단계를 바꾼 주문이 들어 있습니다. */
 export const ADMIN_ORDERS_KEY = "dessert-land.admin.orders";
 
+// 저장소 파일 전체의 모양(시드를 만든 시각 + 주문 목록)입니다. 주문 각각은 아래에서 하나씩 따로 검사합니다.
 const stateSchema = z.object({ seededAt: z.number(), orders: z.array(z.unknown()) });
 
 /** now: 저장소를 읽은 시각(대시보드 기간 계산의 기준). 렌더링 중에 시계를 읽지 않으려고 함께 둡니다. */
@@ -29,6 +30,7 @@ let cache: { key: string; value: Snapshot } | null = null;
 function parseStored(raw: string | null): AdminOrder[] | null {
   const state = stateSchema.safeParse(parseJson(raw));
   if (!state.success) return null;
+  // 모양이 맞지 않는 주문은 전체를 버리지 않고 그 주문만 건너뜁니다.
   return state.data.orders.flatMap((order) => {
     const parsed = adminOrderSchema.safeParse(order);
     return parsed.success ? [parsed.data] : [];
@@ -46,6 +48,7 @@ export function mergeOrders(
   stored: readonly AdminOrder[],
   incoming: readonly AdminOrder[],
 ): AdminOrder[] {
+  // 이미 저장된 주문의 id만 빠르게 확인하려고 Set으로 만듭니다.
   const ids = new Set(stored.map((order) => order.id));
   return [...stored, ...incoming.filter((order) => !ids.has(order.id))].sort(
     (a, b) => b.createdAt - a.createdAt,
@@ -60,6 +63,7 @@ function write(orders: readonly AdminOrder[]) {
 function read(): Snapshot {
   const stored = readStorage(ADMIN_ORDERS_KEY);
   const shop = readStorage(SAVED_ORDERS_KEY);
+  // 어드민 주문·쇼핑몰 주문·동기화 상태 중 하나라도 바뀌면 키가 달라져 다시 계산합니다.
   const key = `${stored}\u0000${shop}\u0000${syncState}`;
   if (cache?.key === key) return cache.value;
   // 주문은 서버에서 받아 더합니다(syncAdminOrders). 공개 데모의 시드 주문은 어드민 MSW 워커가 돌려줍니다.
@@ -96,6 +100,7 @@ export function saveOrder(order: AdminOrder) {
 export function importOrders(incoming: readonly AdminOrder[]) {
   const { orders } = read();
   const merged = mergeOrders(orders, incoming);
+  // 새로 더해진 주문이 있을 때만 저장합니다(불필요한 저장·화면 갱신 방지).
   if (merged.length !== orders.length) write(merged);
 }
 

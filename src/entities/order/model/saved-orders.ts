@@ -37,6 +37,7 @@ export const orderKey = (order: SavedOrder): string =>
 /** 새 주문을 맨 앞에 더합니다. 같은 주문이 이미 있으면 바꿔 넣습니다. */
 export function addSavedOrder(orders: readonly SavedOrder[], order: SavedOrder): SavedOrder[] {
   const key = orderKey(order);
+  // 같은 주문은 지우고 맨 앞에 넣은 뒤, 최대 개수(20)를 넘는 오래된 주문은 잘라 냅니다.
   return [order, ...orders.filter((item) => orderKey(item) !== key)].slice(0, MAX_SAVED_ORDERS);
 }
 

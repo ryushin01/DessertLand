@@ -1,5 +1,6 @@
 import type { RecommendationRecord } from "./log";
 
+// 공개 데모용 가짜 추천 기록(데이터 파일)입니다. 실제 고객 입력은 아니며, 어드민 "AI 추천 기록" 화면이 비어 보이지 않도록 지금 시각 기준으로 만듭니다.
 const CHIPS = ["fruity", "chocolate", "coffee", "nutty", "creamy", "light", "nutFree"] as const;
 const LOCALES = ["ko", "ko", "ko", "en", "ja", "zh", "fr", "de", "es", "tr"] as const;
 const PICKS = [

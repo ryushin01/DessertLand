@@ -29,6 +29,7 @@ export function summarizeCart(
   const currency = currencyForLocale(locale);
   const lines = cart.flatMap<SummaryLine>((line) => {
     const product = getProduct(line.slug);
+    // 카탈로그에서 사라졌거나 어드민이 숨긴 상품은 합계에서 뺍니다.
     if (!product || overrides[line.slug]?.hidden) return [];
     return [
       {
@@ -40,6 +41,7 @@ export function summarizeCart(
     ];
   });
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  // 담은 상품이 없으면 배송비도 0입니다.
   const shipping = lines.length > 0 ? shippingInCurrency(currency) : 0;
   return { lines, subtotal, shipping, total: subtotal + shipping };
 }

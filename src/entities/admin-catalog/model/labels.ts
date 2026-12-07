@@ -40,9 +40,11 @@ export const TASTE_LABELS: Record<Taste, string> = {
 /** 추천 화면의 맛 칩(맛 + 견과류 빼고). */
 export const CHIP_LABELS: Record<string, string> = { ...TASTE_LABELS, nutFree: "견과류 빼고" };
 
+// 나라 코드 → 한국어 이름 표(없으면 빈 객체). 어드민은 한국어 화면이라 이 표만 씁니다.
 const KO_COUNTRIES = COUNTRY_NAMES.ko ?? {};
 
 export const countryLabel = (code: string) =>
+  // "XX"는 기원이 여러 나라에 걸친 디저트(기타)입니다.
   code === "XX" ? "기타" : (KO_COUNTRIES[code] ?? code);
 
 /** 나라 고르기 목록(한국어 이름 순). */

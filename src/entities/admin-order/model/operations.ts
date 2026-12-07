@@ -15,6 +15,7 @@ export function changeStatus(
   at: number,
   note?: string,
 ): AdminOrder | OrderChangeError {
+  // 정해진 흐름(결제 → 준비 → 배송 → 완료, 취소)에서 허용하지 않는 단계로는 바꾸지 않습니다.
   if (!NEXT_STATUSES[order.status].includes(status)) return "not_allowed";
   return {
     ...order,
@@ -32,6 +33,7 @@ export function applyRefund(
   if (order.status === "refunded") return "not_allowed";
   if (!(refund.amount > 0) || refund.amount > remaining) return "invalid_amount";
   const refunds = [...order.refunds, refund];
+  // 남은 금액을 모두 돌려주는 환불이면 주문 단계도 "환불 완료"로 바꿉니다.
   const full = refund.amount === remaining;
   return {
     ...order,

@@ -9,6 +9,7 @@ import { MAX_QUANTITY, type CartLine } from "./lines";
 export const MAX_ORDER_LINES = 99;
 
 function isValidLine(item: unknown): item is CartLine {
+  // 서버가 받은 값은 믿을 수 없으니 일부만 있다고 가정(Partial)하고 하나씩 확인합니다.
   const line = item as Partial<CartLine> | null;
   return (
     typeof line?.slug === "string" &&
@@ -26,6 +27,7 @@ export function isValidOrderLines(items: unknown): items is CartLine[] {
     items.length > 0 &&
     items.length <= MAX_ORDER_LINES &&
     items.every(isValidLine) &&
+    // 같은 상품이 두 줄로 들어오면 안 되므로, 중복을 없앤 개수가 원래 개수와 같은지 봅니다.
     new Set(items.map((item) => item.slug)).size === items.length
   );
 }

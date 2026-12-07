@@ -30,6 +30,7 @@ export function dashboardStats(
   now: number,
   days = 14,
 ): DashboardStats {
+  // 집계 기간의 첫날 0시입니다(오늘 포함 days일).
   const start = startOfDay(now) - (days - 1) * DAY;
   const recent = orders.filter((order) => order.createdAt >= start && counted(order));
   const revenueUsd = recent.reduce((sum, order) => sum + order.totalUsd - refundedUsd(order), 0);
@@ -42,6 +43,7 @@ export function dashboardStats(
     orders: 0,
   }));
   for (const order of recent) {
+    // 주문 시각이 기간 첫날로부터 며칠째인지 계산해 그날의 칸에 더합니다.
     const slot = daily[Math.floor((order.createdAt - start) / DAY)];
     if (!slot) continue;
     slot.revenueUsd = round(slot.revenueUsd + order.totalUsd - refundedUsd(order));
@@ -50,6 +52,7 @@ export function dashboardStats(
   const bySlug = new Map<string, { quantity: number; revenueUsd: number }>();
   const byCategory = new Map<Category, number>();
   for (const order of recent) {
+    // 전액 환불된 주문은 인기 상품·분류 집계에서 뺍니다.
     if (order.status === "refunded") continue;
     for (const line of order.items) {
       const product = getProduct(line.slug);
@@ -69,6 +72,7 @@ export function dashboardStats(
     daily,
     top: [...bySlug.entries()]
       .map(([slug, entry]) => ({ slug, ...entry }))
+      // 수량이 많은 순, 수량이 같으면 매출이 큰 순으로 정렬해 상위 5개만 씁니다.
       .sort((a, b) => b.quantity - a.quantity || b.revenueUsd - a.revenueUsd)
       .slice(0, 5),
     categories: [...byCategory.entries()]
