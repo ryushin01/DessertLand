@@ -51,6 +51,7 @@ const name = css({
   marginBlockStart: "10px",
 });
 
+// 모든 언어 × 모든 상품의 페이지를 빌드할 때 미리 만듭니다(정적 생성).
 export function generateStaticParams() {
   return LOCALES.flatMap((locale) => PRODUCTS.map(({ slug }) => ({ locale, slug })));
 }
@@ -75,6 +76,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const product = getProduct(slug);
+  // 없는 상품 주소는 404로 보냅니다.
   if (!product) notFound();
   return <ProductContent product={product} />;
 }
@@ -83,6 +85,7 @@ function ProductContent({ product }: { product: Product }) {
   const t = useTranslations("product");
   const tProducts = useTranslations("products");
   const locale = useLocale();
+  // 관련 상품: 같은 분류 상품을 먼저 고르고, 모자라면 분류도 나라도 다른 상품으로 채워 3개를 보여 줍니다.
   const others = PRODUCTS.filter(
     (item) => item.category === product.category && item.slug !== product.slug,
   );

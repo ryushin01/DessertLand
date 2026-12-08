@@ -118,11 +118,13 @@ export function ProductScroller({ products }: ProductScrollerProps) {
   const nameOf = useProductName();
   const locale = useLocale();
   const motion = useMotionEnabled();
+  // 지금 가운데에 온(강조할) 상품입니다. 처음에는 첫 상품입니다.
   const [activeSlug, setActiveSlug] = useState(products[0]?.slug);
   // 겹쳐 놓은 사진 16장을 한꺼번에 받지 않도록, 지금 상품과 다음 상품부터 차례로 받습니다.
   const [loaded, setLoaded] = useState(() => new Set(products.slice(0, 2).map(({ slug }) => slug)));
   const listRef = useRef<HTMLUListElement>(null);
 
+  // 상품을 강조하고, 그 상품과 다음 상품의 사진을 받을 준비(loaded)에 넣습니다. 이미 준비됐으면 같은 Set을 돌려줘 불필요한 다시 그리기를 막습니다.
   const activate = (slug: string | undefined) => {
     if (!slug) return;
     setActiveSlug(slug);
@@ -135,6 +137,7 @@ export function ProductScroller({ products }: ProductScrollerProps) {
     });
   };
 
+  // 관찰자 안에서 항상 최신 activate를 부르되, 이펙트를 다시 걸지 않게 하는 이벤트 함수입니다(React 19.2).
   const onCentered = useEffectEvent((slug: string | undefined) => activate(slug));
 
   useEffect(() => {
@@ -148,6 +151,7 @@ export function ProductScroller({ products }: ProductScrollerProps) {
           }
         }
       },
+      // 화면 세로 가운데 한 줄을 지나는 목록 항목을 "가운데에 온 상품"으로 봅니다.
       { rootMargin: "-50% 0px -50% 0px" },
     );
     items.forEach((item) => observer.observe(item));

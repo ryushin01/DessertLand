@@ -52,6 +52,7 @@ type Row = {
   state: StripeOrderLookup["state"] | "demo";
 };
 
+// 저장된 주문(+서버가 조회한 Stripe 정보)을 화면 한 줄의 모양으로 바꿉니다. 내장 테스트 결제는 저장값만으로, Stripe 주문은 조회 결과로 채웁니다.
 function toRow(order: SavedOrder, lookups: Record<string, StripeOrderLookup> | null): Row {
   if (order.kind === "demo") {
     return {
@@ -82,6 +83,7 @@ export function OrdersView() {
   const locale = useLocale();
   const { orders, loaded } = useSavedOrders();
   // 조회 결과는 어떤 주문들을 물었는지와 함께 둡니다. 목록이 바뀌면 다시 묻는 동안 "불러오는 중"입니다.
+  // 조회 결과를 "어떤 주문들을 물었을 때의 결과인지"(key)와 함께 저장해, 목록이 바뀌면 옛 결과를 쓰지 않습니다.
   const [result, setResult] = useState<{
     key: string;
     lookups: Record<string, StripeOrderLookup> | null;
@@ -95,6 +97,7 @@ export function OrdersView() {
 
   useEffect(() => {
     if (!idsKey) return;
+    // 응답이 늦게 도착했을 때 이미 바뀐 화면을 덮어쓰지 않도록 하는 표시입니다(정리 함수에서 false).
     let active = true;
     void lookupOrders(idsKey.split(",")).then((results) => {
       if (!active) return;
@@ -109,6 +112,7 @@ export function OrdersView() {
   }, [idsKey, settledKey]);
 
   const current = result?.key === idsKey ? result : null;
+  // 상태: 물을 주문이 없으면 대기, 결과가 아직 없으면 불러오는 중, 결과가 있으면 정상, 결과가 null이면 오류입니다.
   const status = !idsKey ? "idle" : !current ? "loading" : current.lookups ? "idle" : "error";
   const lookups = current?.lookups ?? null;
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });

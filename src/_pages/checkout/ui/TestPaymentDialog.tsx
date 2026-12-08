@@ -37,6 +37,7 @@ type TestPaymentDialogProps = {
 export function TestPaymentDialog({ amount, onResolve }: TestPaymentDialogProps) {
   const t = useTranslations("checkout");
   const ref = useRef<HTMLDialogElement>(null);
+  // 금액이 있을 때가 곧 창을 열 때입니다(null이면 닫힘).
   const open = amount !== null;
 
   // 열려 있는 동안만 스크롤을 멈춥니다. 뒤로 가기로 사라질 때도 이 정리 함수가 스크롤을 되살립니다.
@@ -57,6 +58,7 @@ export function TestPaymentDialog({ amount, onResolve }: TestPaymentDialogProps)
       className={dialog}
       aria-labelledby="test-payment-title"
       aria-describedby="test-payment-body"
+      // Esc로 닫으려 하면 브라우저가 바로 닫지 않게 막고(preventDefault), 우리 상태(취소)로 처리해 열림 여부를 한곳에서 관리합니다.
       onCancel={(event) => {
         event.preventDefault();
         onResolve("cancel");
