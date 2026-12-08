@@ -110,7 +110,9 @@ export function SiteHeader() {
         <button
           type="button"
           className={cartButton}
+          // 아이콘만 있는 버튼이라 이름을 직접 줍니다. 담은 개수가 있으면 개수까지 읽어 줍니다.
           aria-label={count > 0 ? t("cartWithCount", { count }) : t("cart")}
+          // 이 버튼이 대화상자(장바구니 서랍)를 연다는 것을 알립니다.
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >

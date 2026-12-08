@@ -24,6 +24,7 @@ const NAV = [
   { href: "/admin/recommendations", label: "AI 추천" },
 ] as const;
 
+// "대시보드"(/admin)는 정확히 일치할 때만, 나머지는 하위 화면(/admin/products/abc)에서도 현재 메뉴로 표시합니다.
 const isCurrent = (pathname: string, href: string) =>
   href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -35,7 +36,9 @@ function useHideOnScroll() {
     const onScroll = () => {
       const y = window.scrollY;
       const delta = y - last;
+      // 8px 미만의 작은 움직임은 무시해 머리글이 떨리듯 깜빡이지 않게 합니다.
       if (Math.abs(delta) < 8) return;
+      // 아래로 스크롤 중이고 210px를 넘었을 때만 숨기고, 위로 올리면 다시 보여 줍니다.
       setHidden(delta > 0 && y > 210);
       last = y;
     };
@@ -57,6 +60,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     resetCatalog();
     resetOrders();
     // 지운 뒤 다시 받아 와 시드 주문으로 돌아갑니다(공개 데모는 MSW 워커가 응답).
+    // 지운 뒤 서버(데모는 MSW 목업)에서 시드 주문을 다시 받아 처음 상태로 되돌립니다.
     void syncAdminOrders();
     clearRecommendationLog();
     setResetOpen(false);
@@ -70,6 +74,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           href={item.href}
           className={className}
           onClick={onNavigate}
+          // 지금 화면의 메뉴를 보조 기술에도 알립니다.
           aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
         >
           {item.label}
@@ -79,6 +84,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <>
+      {/* key를 경로로 두면 화면을 옮길 때마다 컴포넌트가 새로 만들어져 사선 애니메이션이 처음부터 다시 재생됩니다. */}
       <RouteSlash key={pathname} />
       <AdminCursor />
       <a href="#admin-main" className={styles.skip}>
@@ -131,6 +137,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </TextButton>
         </section>
       ) : null}
+      {/* 초기화 결과를 화면 읽기 프로그램이 읽어 주도록 보이지 않는 안내 영역을 둡니다. */}
       <p role="status" className={kit.srOnly}>
         {announcement}
       </p>

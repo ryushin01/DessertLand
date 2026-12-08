@@ -61,13 +61,16 @@ const label = css({ flex: 1 });
 export function LocaleSwitcher() {
   const t = useTranslations("nav");
   const current = useLocale();
+  // next-intl이 주는 값은 일반 문자열이라, 지원 언어인지 확인해 Locale 타입으로 좁힙니다(as 단언 대신).
   const locale: Locale = hasLocale(LOCALES, current) ? current : routing.defaultLocale;
   const pathname = usePathname();
   const ref = useRef<HTMLDetailsElement>(null);
   // useSearchParams는 정적 페이지 전체를 동적으로 바꾸므로, 메뉴를 열 때 주소에서 읽습니다.
+  // 언어를 바꿔도 현재 필터(쿼리)를 유지하려고 열 때 주소에서 읽어 둡니다.
   const [query, setQuery] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    // 메뉴가 열려 있을 때 Esc를 누르면 닫고 초점을 버튼으로 되돌리며, 바깥을 누르면 닫습니다.
     const close = (event: Event) => {
       const details = ref.current;
       if (!details?.open) return;
@@ -97,6 +100,7 @@ export function LocaleSwitcher() {
           event.currentTarget.open = false;
         }
       }}
+      // 메뉴가 열릴 때마다 지금 주소의 쿼리를 읽습니다. 결제 취소 표시(canceled)는 언어를 바꿀 때 따라가지 않게 뺍니다.
       onToggle={(event) => {
         if (!event.currentTarget.open) return;
         const params = new URLSearchParams(window.location.search);
@@ -116,6 +120,7 @@ export function LocaleSwitcher() {
               locale={code}
               lang={code}
               hrefLang={code}
+              // 10개 언어 링크를 미리 불러오지 않아 불필요한 요청을 줄입니다.
               prefetch={false}
               className={item}
               aria-current={code === locale ? "true" : undefined}
