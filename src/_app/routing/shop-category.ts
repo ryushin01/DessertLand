@@ -1,6 +1,7 @@
 import { resolveCategoryParam } from "@/entities/product";
 import { LOCALES } from "@/shared/i18n/index.server";
 
+// /<언어 2글자>/shop 또는 /<언어>/shop/ 주소만 맞는 정규식입니다.
 const SHOP = /^\/([a-z]{2})\/shop\/?$/;
 
 const isLocale = (value: string | undefined): value is string =>
@@ -21,6 +22,7 @@ export function shopCategoryRedirect(url: URL): URL | null {
     ? `/${shop[1]}/shop/category/${resolved.category}`
     : `/${shop[1]}/shop`;
   const next = new URL(path, url);
+  // category 외의 다른 쿼리(찾기·맛 필터 등)는 새 주소에도 그대로 옮깁니다.
   for (const [key, param] of url.searchParams) {
     if (key !== "category") next.searchParams.append(key, param);
   }

@@ -20,6 +20,7 @@ export function RestFonts({ href }: { href: string }) {
       link.rel = "stylesheet";
       link.href = href;
       // print로 걸어 가장 낮은 우선순위로 받고, 다 받은 뒤 화면에 적용합니다.
+      // media="print"로 두면 브라우저가 이 CSS를 화면 그리기를 막지 않는 낮은 우선순위로 받습니다.
       link.media = "print";
       link.onload = () => {
         if (link) link.media = "all";
@@ -29,10 +30,12 @@ export function RestFonts({ href }: { href: string }) {
     const schedule = () => {
       timer = setTimeout(() => {
         if (typeof window.requestIdleCallback === "function")
+          // 브라우저가 한가할 때 붙입니다. 지원하지 않는 브라우저는 바로 붙입니다.
           idle = window.requestIdleCallback(attach, { timeout: IDLE_TIMEOUT_MS });
         else attach();
       }, DELAY_MS);
     };
+    // 이미 페이지 로드가 끝났으면 바로 예약하고, 아니면 load 이벤트를 기다립니다.
     if (document.readyState === "complete") schedule();
     else window.addEventListener("load", schedule, { once: true });
     return () => {

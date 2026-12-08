@@ -13,6 +13,7 @@ export function AdminDataSync() {
   useEffect(() => {
     void (async () => {
       if (DEMO_MODE) {
+        // MSW 워커는 필요할 때(데모 모드)만 동적으로 불러와 쇼핑몰 번들에 실리지 않게 합니다.
         const { startAdminDemoWorker } = await import("@/_app/mocks/browser");
         await startAdminDemoWorker();
       }
