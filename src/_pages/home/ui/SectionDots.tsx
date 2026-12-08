@@ -78,6 +78,7 @@ export function SectionDots() {
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) setCurrent(entry.target.id);
       },
+      // 관찰 영역을 화면 세로 가운데 한 줄로 줄입니다. 그 선을 지나는 섹션이 "지금 섹션"입니다.
       { rootMargin: "-50% 0px -50% 0px" },
     );
     for (const id of SECTIONS) {

@@ -66,6 +66,7 @@ export function SliceZoom() {
       timeline
         .fromTo(
           select("[data-mask]"),
+          // "SWEET" 글자 마스크를 34배까지 키워 글자 안으로 빨려 들어가는 듯한 줌을 만듭니다(시점은 글자 안쪽 52% 지점).
           { scale: 1, transformOrigin: "52% 50%" },
           { scale: 34, ease: "power2.in", duration: 1 },
           0,
@@ -78,6 +79,7 @@ export function SliceZoom() {
     enabled,
   );
 
+  // 사진 데이터가 없으면 그리지 않습니다.
   if (!product) return null;
 
   return (
