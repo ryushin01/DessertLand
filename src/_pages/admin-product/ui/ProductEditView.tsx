@@ -39,6 +39,7 @@ import styles from "./Product.module.css";
 
 type Texts = Partial<Record<AdminLocale, { name: string; description: string }>>;
 
+// 폼에 입력 중인 값의 모양입니다. 숫자 칸도 입력 중에는 문자열이라 모두 string으로 두고, 저장할 때 zod가 숫자로 바꿔 검사합니다.
 type Draft = {
   priceUsd: string;
   discount: string;
@@ -56,6 +57,7 @@ const usd = (value: number) => formatCurrency(value, "USD", "ko");
 function useOriginalTexts(slug: string): Texts | null {
   const [texts, setTexts] = useState<{ slug: string; value: Texts } | null>(null);
   useEffect(() => {
+    // 상품을 빠르게 바꿨을 때 늦게 도착한 옛 응답이 화면을 덮어쓰지 않게 합니다.
     let alive = true;
     void Promise.all(ADMIN_LOCALES.map((locale) => loadProductTexts(locale))).then((all) => {
       if (!alive) return;
@@ -69,6 +71,7 @@ function useOriginalTexts(slug: string): Texts | null {
       alive = false;
     };
   }, [slug]);
+  // 받아 둔 원문이 지금 보는 상품의 것일 때만 돌려줍니다.
   return texts?.slug === slug ? texts.value : null;
 }
 
@@ -85,11 +88,13 @@ export function ProductEditView({ slug }: { slug: string }) {
   );
   const override = overrides[slug];
   // 수정값을 덧씌우기 전의 원래 행(성분·맛이 원래와 같으면 저장하지 않으려고)
+  // 수정값을 덧씌우기 전의 원래 행입니다. 성분·맛이 원래와 같으면 저장하지 않으려고 비교용으로 씁니다.
   const original = useMemo(
     () => buildRows({}, custom, null).find((item) => item.slug === slug),
     [custom, slug],
   );
   // 고치기 전 값은 저장소·원문에서 계산하고, 고친 뒤에는 edits가 폼 값입니다(원래 값으로 되돌리면 다시 null).
+  // 폼의 시작값: 저장소(어드민 수정값)가 있으면 그것을, 없으면 메시지 파일 원문을 씁니다.
   const initial = useMemo<Draft | null>(() => {
     if (!ready || !originals || !row) return null;
     return {
@@ -114,6 +119,7 @@ export function ProductEditView({ slug }: { slug: string }) {
     };
   }, [ready, originals, row, override]);
   const [edits, setEdits] = useState<Draft | null>(null);
+  // 사용자가 고치기 전에는 initial을, 고치기 시작하면 edits를 폼 값으로 씁니다(effect로 initial을 state에 복사하지 않는 방식).
   const draft = edits ?? initial;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<{ text: string; error: boolean } | null>(null);
@@ -134,6 +140,7 @@ export function ProductEditView({ slug }: { slug: string }) {
     event.preventDefault();
     if (!draft || !originals || !row) return;
     const parsed = productFormSchema.safeParse(draft);
+    // 검사에 실패하면 오류를 칸에 연결하고, 첫 오류 칸으로 초점을 옮깁니다.
     if (!parsed.success) {
       const next = fieldErrors(parsed.error);
       setErrors(next);
@@ -141,12 +148,14 @@ export function ProductEditView({ slug }: { slug: string }) {
       const first = Object.keys(next)[0];
       // 접힌 언어 칸이면 펼친 뒤 초점을 옮깁니다.
       const element = first ? document.getElementById(fieldId(first)) : null;
+      // 오류 칸이 접힌 언어 묶음(details) 안에 있으면 펼친 뒤에 초점을 옮깁니다. 접혀 있으면 초점이 가지 않습니다.
       element?.closest("details")?.setAttribute("open", "");
       element?.focus();
       return;
     }
     const data = parsed.data;
     // 원문과 같은 문구는 저장하지 않아, 쇼핑몰이 메시지 파일의 원문을 그대로 씁니다.
+    // 원문과 같은 문구는 저장하지 않아, 쇼핑몰이 메시지 파일의 원문을 그대로 쓰게 합니다(수정값은 "바뀐 것만" 담음).
     const changed = (values: Partial<Record<AdminLocale, string>>, field: "name" | "description") =>
       Object.fromEntries(
         ADMIN_LOCALES.flatMap((locale) => {
@@ -156,6 +165,7 @@ export function ProductEditView({ slug }: { slug: string }) {
       );
     saveOverride(slug, {
       hidden: data.hidden,
+      // 원래 값과 같으면 undefined로 두어 저장하지 않습니다. 비어 있는 칸은 "수정 안 함"이라는 뜻입니다.
       priceUsd: data.priceUsd === row.basePriceUsd ? undefined : data.priceUsd,
       discount: data.discount || undefined,
       stock: data.stock === "" ? undefined : Number(data.stock),
@@ -173,6 +183,7 @@ export function ProductEditView({ slug }: { slug: string }) {
     });
   };
 
+  // 폼의 한 칸을 바꾸는 범용 함수입니다. 제네릭 K 덕분에 칸 이름에 맞는 값 타입만 받습니다.
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     if (draft) setEdits({ ...draft, [key]: value });
     setStatus(null);
@@ -366,8 +377,10 @@ export function ProductEditView({ slug }: { slug: string }) {
   );
 }
 
+// 빈 객체는 undefined로 바꿔 저장 데이터에서 아예 뺍니다.
 const nonEmpty = <T extends object>(value: T): T | undefined =>
   Object.keys(value).length > 0 ? value : undefined;
 
+// 두 목록이 순서와 관계없이 같은 값들인지 비교합니다.
 const same = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((item) => b.includes(item));

@@ -36,20 +36,27 @@ const dayLabel = (time: number) =>
 
 /** 날짜별 순매출 막대(한 계열). 가리키면 그날 값을, 표로 보기에서 전체 값을 보여 줍니다. */
 function RevenueChart({ daily }: { daily: DashboardStats["daily"] }) {
+  // 마우스·키보드로 가리킨 막대의 위치입니다(없으면 null).
   const [hover, setHover] = useState<number | null>(null);
+  // 차트는 SVG 좌표계(960×280)로 그리고 화면 크기에 맞춰 늘려 보여 줍니다.
   const width = 960;
   const height = 280;
   const top = 16;
   const bottom = 28;
+  // 가장 큰 값을 기준으로 세로 눈금을 정합니다. 최소 1로 두어 매출이 전혀 없을 때 0으로 나누지 않게 합니다.
   const max = Math.max(1, ...daily.map((item) => item.revenueUsd));
   // 눈금은 보기 좋은 단위(50·100·200·500…)로 올립니다.
+  // 눈금 간격을 "보기 좋은 값" 중에서 골라, 눈금이 4개 안팎이 되게 합니다.
   const step = [50, 100, 200, 250, 500, 1000, 2000].find((value) => max / value <= 4) ?? 5000;
+  // 눈금 간격의 배수로 올림한 차트 맨 위 값입니다.
   const ceiling = Math.ceil(max / step) * step;
   const slot = width / daily.length;
   // 얇은 막대: 칸의 38%(최대 28), 막대 사이가 넉넉히 비게 합니다.
   const barWidth = Math.min(28, Math.max(4, slot * 0.38));
+  // 값을 SVG의 세로 좌표로 바꿉니다(SVG는 위가 0이라 비율을 뒤집어 계산).
   const y = (value: number) => top + (height - top - bottom) * (1 - value / ceiling);
   const hovered = hover === null ? null : daily[hover];
+  // 순매출이 가장 컸던 날을 찾습니다(차트 요약 문구에 씀).
   const best = daily.reduce(
     (a, b) => (b.revenueUsd > a.revenueUsd ? b : a),
     daily[0] ?? { day: 0, revenueUsd: 0, orders: 0 },

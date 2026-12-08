@@ -31,8 +31,10 @@ export function OrdersView() {
   const [status, setStatus] = useState<OrderStatus | "">("");
   const [channel, setChannel] = useState<AdminOrder["channel"] | "">("");
   const [page, setPage] = useState(0);
+  // 입력은 즉시 보이고, 목록 거르기는 한 박자 늦춰 입력이 끊기지 않게 합니다.
   const deferredText = useDeferredValue(text);
 
+  // 상태별 주문 수를 한 번에 세어 상태 선택칸에 보여 줍니다.
   const counts = useMemo(() => {
     const result: Partial<Record<OrderStatus, number>> = {};
     for (const order of orders) result[order.status] = (result[order.status] ?? 0) + 1;
@@ -52,6 +54,7 @@ export function OrdersView() {
     );
   }, [orders, status, channel, deferredText]);
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  // 거르기로 전체 쪽수가 줄었을 때 현재 쪽이 범위를 벗어나지 않게 맞춥니다.
   const current = Math.min(page, pages - 1);
   const shown = visible.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 

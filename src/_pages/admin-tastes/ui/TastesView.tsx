@@ -43,6 +43,7 @@ export function TastesView() {
   const current = Math.min(page, pages - 1);
   const shown = visible.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
+  // 맛·성분별로 해당 상품이 몇 개인지 세어 둡니다(요약 표시용).
   const counts = useMemo(() => {
     const tastes = Object.fromEntries(
       TASTES.map((taste) => [taste, rows.filter((row) => row.tastes.includes(taste)).length]),
@@ -56,6 +57,7 @@ export function TastesView() {
     return { tastes, allergens, none: rows.filter((row) => row.allergens.length === 0).length };
   }, [rows]);
 
+  // 체크하면 맛 목록에 더하고 해제하면 뺀 새 목록을 만들어 저장합니다. TASTES를 거쳐 만들어 순서가 항상 일정합니다.
   const toggleTaste = (slug: string, name: string, value: Taste, on: boolean) => {
     const row = rows.find((item) => item.slug === slug);
     if (!row) return;

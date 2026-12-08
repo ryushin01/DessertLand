@@ -51,6 +51,7 @@ export function ProductsView() {
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const shown = visible.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+  // 실제로 상품이 있는 나라만 고르기 목록에 보여 줍니다.
   const countries = useMemo(
     () => COUNTRY_OPTIONS.filter((option) => rows.some((row) => row.country === option.code)),
     [rows],
@@ -67,6 +68,7 @@ export function ProductsView() {
     [rows],
   );
 
+  // 필터를 바꾸면 첫 쪽(0)으로 돌아갑니다. 그렇지 않으면 결과가 줄었을 때 빈 쪽이 보일 수 있습니다.
   const update = (patch: Partial<ProductQuery>) => {
     setQuery((value) => ({ ...value, ...patch }));
     setPage(0);

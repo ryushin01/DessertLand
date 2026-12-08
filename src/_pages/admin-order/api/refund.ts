@@ -29,6 +29,7 @@ export async function requestRefund(
       "id" in result &&
       typeof result.id === "string"
     ) {
+      // 서버가 알려 준 환불 방식(실제 Stripe 테스트 환불인지, 내장 테스트 기록인지)을 기록에 남깁니다.
       const method = "method" in result && result.method === "stripe" ? "stripe" : "test";
       return { id: result.id, amount, at: now, reason, method };
     }

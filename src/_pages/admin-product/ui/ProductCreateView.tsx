@@ -25,6 +25,7 @@ import {
 
 import styles from "./Product.module.css";
 
+// 폼 칸의 순서입니다. 오류가 여러 칸이면 이 순서의 첫 칸으로 초점을 옮깁니다.
 const FIELDS = ["slug", "nameKo", "category", "country", "priceUsd", "weightGrams"] as const;
 type Field = (typeof FIELDS)[number];
 
@@ -48,6 +49,7 @@ export function ProductCreateView() {
     const next: Partial<Record<Field, string>> = parsed.success ? {} : fieldErrors(parsed.error);
     if (
       parsed.success &&
+      // slug는 주소에 쓰이므로 기존 상품·이미 추가한 새 상품과 겹치면 안 됩니다.
       (getProduct(parsed.data.slug) || custom.some((item) => item.slug === parsed.data.slug))
     ) {
       next.slug = "이미 있는 slug입니다. 다른 이름을 입력해 주세요.";
@@ -58,12 +60,14 @@ export function ProductCreateView() {
       if (first) document.getElementById(`new-${first}`)?.focus();
       return;
     }
+    // 이름(한국어)은 상품 정보가 아니라 "수정값"으로 따로 저장하므로 나머지만 상품으로 만듭니다.
     const { slug, nameKo, ...product } = parsed.data;
     addCustomProduct({ slug, ...product, createdAt: Date.now() });
     saveOverride(slug, { name: { ko: nameKo } });
     router.push(`/admin/products/${slug}`);
   };
 
+  // 칸마다 반복되는 id·값·오류·onChange 묶음을 한 번에 만들어 주는 도우미입니다.
   const bind = (field: Field) => ({
     id: `new-${field}`,
     value: values[field],
