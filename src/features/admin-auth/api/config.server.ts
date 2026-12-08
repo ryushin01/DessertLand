@@ -10,5 +10,6 @@ import type { AdminAuthConfig } from "../model/session";
  */
 export function adminAuthConfig(): AdminAuthConfig {
   const password = process.env.ADMIN_PASSWORD;
+  // 너무 짧은 비밀번호는 설정되지 않은 것으로 취급해 약한 비밀번호로 열리는 일을 막습니다.
   return { demo: DEMO_MODE, password: password && password.length >= 12 ? password : undefined };
 }

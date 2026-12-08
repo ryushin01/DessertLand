@@ -19,6 +19,7 @@ export function describeSession(session: Stripe.Checkout.Session): StripeOrderLo
   const base = { sessionId: session.id };
   if (!isOwnSession(session.metadata)) return { ...base, state: "unknown" };
   if (session.payment_status === "paid") {
+    // Stripe는 통화를 소문자로 주므로 대문자로 바꿔 사이트의 통화 코드와 맞춥니다.
     const currency = session.currency?.toUpperCase() as Currency | undefined;
     if (!currency || !CURRENCIES.has(currency)) return { ...base, state: "unknown" };
     return {
@@ -27,6 +28,7 @@ export function describeSession(session: Stripe.Checkout.Session): StripeOrderLo
       orderNo: `DL-${session.id.slice(-8).toUpperCase()}`,
       total: fromMinorUnits(session.amount_total ?? 0, currency),
       currency,
+      // Stripe 시각은 초 단위라 자바스크립트가 쓰는 밀리초로 바꿉니다.
       createdAt: session.created * 1000,
       purchased: session.metadata?.source === "cart" ? unpackSlugs(session.metadata) : [],
     };
@@ -40,6 +42,7 @@ export async function retrievePaidOrder(
   locale: string,
 ): Promise<PaidStripeOrder | null> {
   const stripe = getStripeTestClient();
+  // 테스트 세션만 다룹니다(운영 키·세션은 거절).
   if (!stripe || !sessionId.startsWith("cs_test_")) return null;
   try {
     const order = describeSession(await stripe.checkout.sessions.retrieve(sessionId));
@@ -71,7 +74,10 @@ export async function lookupStripeOrders(
         return describeSession(await stripe.checkout.sessions.retrieve(sessionId));
       } catch (error) {
         // 없는 세션은 끝난 결과(unknown)이고, 네트워크·요청 제한·서버 오류는 나중에 다시 물을 수 있게 unavailable입니다.
-        return { sessionId, state: isMissingSession(error) ? ("unknown" as const) : ("unavailable" as const) };
+        return {
+          sessionId,
+          state: isMissingSession(error) ? ("unknown" as const) : ("unavailable" as const),
+        };
       }
     }),
   );

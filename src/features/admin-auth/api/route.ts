@@ -13,14 +13,17 @@ import {
 import { adminAuthConfig } from "./config.server";
 import { isAdminRequest } from "./guard.server";
 
+// 비밀번호 대입 공격을 줄이려고 사용자(IP)당 1분에 10번까지만 허용합니다.
 const limiter = createRateLimiter(10, 60_000);
 
+// mode 값에 따라 필요한 칸이 달라지는 요청 본문을 한 번에 검사합니다(데모는 칸 없음, 비밀번호는 password 필수).
 const bodySchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("demo") }),
   z.object({ mode: z.literal("password"), password: z.string().min(1).max(200) }),
 ]);
 
 const cookieOptions = (maxAge: number) => ({
+  // httpOnly: 자바스크립트가 쿠키를 못 읽게 해 탈취를 어렵게 합니다. sameSite=lax: 다른 사이트에서 보낸 요청에 쿠키가 실려 가는 것을 줄입니다.
   httpOnly: true,
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
@@ -49,6 +52,7 @@ export async function POST(request: NextRequest) {
   const config = adminAuthConfig();
   let token: string | null = null;
   if (parsed.data.mode === "demo") {
+    // 데모가 꺼진 빌드에서는 "둘러보기" 입장을 거절합니다.
     if (!config.demo) return NextResponse.json({ status: "disabled" }, { status: 403 });
     token = DEMO_SESSION;
   } else {
@@ -56,6 +60,7 @@ export async function POST(request: NextRequest) {
     if (!(await isPasswordCorrect(parsed.data.password, config.password))) {
       return NextResponse.json({ status: "wrong" }, { status: 401 });
     }
+    // 비밀번호로 서명한 만료 시각 토큰을 만듭니다. 서버에 세션을 따로 저장하지 않아도 됩니다.
     token = await createSessionToken(config.password, Date.now());
   }
   const response = NextResponse.json({ status: "ok" });

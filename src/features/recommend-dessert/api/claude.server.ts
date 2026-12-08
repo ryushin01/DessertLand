@@ -28,6 +28,7 @@ export async function streamRecommendation({
   signal,
   onUpdate,
 }: StreamInput): Promise<Recommendation | null> {
+  // 응답이 30초를 넘으면 포기하고(그러면 기본 추천), 실패 시 한 번만 다시 시도합니다.
   const client = new Anthropic({ timeout: 30_000, maxRetries: 1 });
   const exclusions = requiredExclusions(request.chips);
   const stream = client.beta.messages.stream(
@@ -41,6 +42,7 @@ export async function streamRecommendation({
         effort: "low",
         format: { type: "json_schema", schema: RECOMMENDATION_SCHEMA as never },
       },
+      // 길고 변하지 않는 시스템 프롬프트를 캐시해 반복 호출의 비용·시간을 줄입니다.
       system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: buildUserMessage(request) }],
     },
@@ -52,9 +54,11 @@ export async function streamRecommendation({
   for await (const event of stream) {
     if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
     text += event.delta.text;
+    // 아직 다 오지 않은 JSON도 읽어 완성된 만큼 화면에 먼저 보냅니다. 단, 보내기 전에 sanitize로 알레르기·없는 상품을 걸러 냅니다.
     const partial = parsePartialJson(text) as RawRecommendation | null;
     const next = sanitizeRecommendation(partial, exclusions);
     const serialized = JSON.stringify(next);
+    // 달라진 내용이 있을 때만 화면에 보냅니다.
     if (serialized !== lastSent) {
       lastSent = serialized;
       onUpdate(next);
@@ -69,6 +73,7 @@ export async function streamRecommendation({
     cacheRead: message.usage.cache_read_input_tokens,
     output: message.usage.output_tokens,
   });
+  // 모델이 거절했거나 길이 제한으로 잘렸다면 믿을 수 없으니 기본 추천으로 넘깁니다.
   if (message.stop_reason === "refusal" || message.stop_reason === "max_tokens") return null;
   try {
     return sanitizeRecommendation(JSON.parse(text) as RawRecommendation, exclusions);

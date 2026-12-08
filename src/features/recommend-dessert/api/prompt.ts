@@ -26,7 +26,10 @@ const CHIP_MEANINGS: Record<TasteChip, string> = {
 };
 
 /** 이 문자열은 캐시되므로 요청마다 바뀌는 값을 넣지 않습니다. */
+// 아래 프롬프트는 고객 문장을 "명령"이 아니라 "데이터"로 다루라고 못 박아 프롬프트 주입(규칙 바꾸기 시도)을 막고,
+// 고객 입력은 <customer_request> 태그로 감싸 지시문과 구분합니다. 템플릿 문자열 안에는 주석을 둘 수 없습니다(모델에 그대로 전달됨).
 export function buildSystemPrompt(descriptionOf: (slug: string) => string): string {
+  // 상품 목록을 모델이 읽기 쉬운 한 줄씩의 글로 만듭니다.
   const catalog = PRODUCTS.map((product) =>
     [
       `- slug: ${product.slug}`,

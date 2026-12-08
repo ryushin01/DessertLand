@@ -17,5 +17,6 @@ export function useCartSummary(scope: "selected" | "all" = "selected") {
   const locale = useLocale();
   // 공개 데모에서는 어드민이 고친 가격·숨김을 반영합니다(데모가 꺼지면 늘 빈 값).
   const overrides = useCatalogOverrides();
+  // 재료(담은 줄·언어·어드민 수정값)가 같으면 계산을 다시 하지 않습니다.
   return useMemo(() => summarizeCart(lines, locale, overrides), [lines, locale, overrides]);
 }

@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
   }
 
   const encoder = new TextEncoder();
+  // 결과를 한꺼번에가 아니라 한 줄씩(NDJSON) 흘려 보내는 스트림입니다. 화면은 추천이 도착하는 대로 그립니다.
   const body_ = new ReadableStream<Uint8Array>({
     async start(controller) {
       // 사용자가 연결을 끊으면 스트림이 먼저 닫힐 수 있습니다.
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
       };
       try {
         let result: Recommendation | null = null;
+        // API 키가 있고 하루 전체 한도가 남았을 때만 Claude를 부르고, 아니면 규칙 기반 기본 추천을 씁니다.
         if (isClaudeEnabled() && perDay.take("global")) {
           try {
             const descriptions = await getTranslations({ locale: "en", namespace: "products" });
@@ -67,9 +69,11 @@ export async function POST(request: NextRequest) {
             });
           } catch (error) {
             if (request.signal.aborted) return;
+            // 고객 입력이 섞일 수 있으니 오류 객체 전체가 아니라 이름만 로그에 남깁니다.
             console.error("추천 호출 실패", error instanceof Error ? error.name : "unknown");
           }
         }
+        // AI 결과가 없으면(키 없음·한도·실패) 기본 추천으로 대신합니다.
         if (result) send({ type: "done", source: "ai", ...result });
         else send({ type: "done", source: "basic", ...(await basicRecommendation(body)) });
       } catch {

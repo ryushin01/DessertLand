@@ -14,12 +14,14 @@ import { unpackSlugs } from "./order-metadata";
  * 수량은 세션 메타데이터에 없어 1개로 보고, 금액은 Stripe가 실제로 받은 금액을 씁니다.
  */
 export async function listStripeOrders(stripe: Stripe, limit = 100): Promise<AdminOrder[]> {
+  // 결제가 완료된 세션만 가져옵니다.
   const sessions = await stripe.checkout.sessions.list({ limit, status: "complete" });
   return sessions.data.flatMap((session) => {
     const order = describeSession(session);
     if (order.state !== "paid" || !order.currency) return [];
     const slugs = unpackSlugs(session.metadata);
     const priced = priceLines(
+      // Stripe 세션에는 수량이 없어 상품마다 1개로 봅니다.
       slugs.map((slug) => ({ slug, quantity: 1 })),
       session.locale === "ko" ? "ko" : "en",
     );

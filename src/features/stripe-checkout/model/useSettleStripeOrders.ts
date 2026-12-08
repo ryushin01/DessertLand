@@ -20,6 +20,7 @@ const CHECKED_KEY = "dessert-land.orders-checked";
 
 /** 마지막으로 물은 뒤 다시 물을 수 있을 때까지 남은 시간(밀리초). 0이면 바로 물어도 됩니다. */
 function recheckDelay(now: number): number {
+  // 탭 단위(sessionStorage)로 마지막 확인 시각을 기억해 새로고침해도 너무 자주 묻지 않습니다.
   const checked = Number(readStorage(CHECKED_KEY, "session") ?? 0);
   return Math.max(0, RECHECK_MS - (now - checked));
 }
@@ -51,6 +52,7 @@ export function useSettleStripeOrders(): void {
 
     let retry: ReturnType<typeof setTimeout> | undefined;
     const delay = recheckDelay(now);
+    // 아직 재확인 간격이 안 지났다면 지금은 묻지 않고, 남은 시간만큼 기다렸다가 이 효과를 다시 돌립니다.
     if (delay > 0) {
       retry = setTimeout(() => setRound((value) => value + 1), delay);
       return () => clearTimeout(retry);
@@ -63,6 +65,7 @@ export function useSettleStripeOrders(): void {
       const settled: SettledStripeOrder[] = [];
       for (const order of pending) {
         const result = results?.find((item) => item.sessionId === order.sessionId);
+        // 결과가 아직 정해지지 않았거나(결제 중·조회 실패) 응답이 없으면 나중에 다시 물을 수 있게 "요청 중" 표시를 지웁니다.
         if (!result || !isSettledState(result.state)) {
           requested.current.delete(order.sessionId);
           continue;

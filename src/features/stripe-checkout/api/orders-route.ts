@@ -26,10 +26,12 @@ export async function POST(request: Request) {
     ids.length === 0 ||
     ids.length > MAX_LOOKUP ||
     !ids.every(isSessionId) ||
+    // 세션 ID가 중복되면 잘못된 요청으로 봅니다.
     new Set(ids).size !== ids.length
   ) {
     return NextResponse.json({ status: "invalid" }, { status: 400 });
   }
   const orders = await lookupStripeOrders(stripe, ids);
+  // 주문 상태는 계속 바뀌므로 브라우저·CDN이 응답을 저장하지 못하게 합니다.
   return NextResponse.json({ status: "ok", orders }, { headers: { "cache-control": "no-store" } });
 }

@@ -36,6 +36,7 @@ const STATES = new Set<StripeOrderState>(["paid", "open", "expired", "unknown", 
 export function parseOrderLookups(value: unknown): StripeOrderLookup[] | null {
   const orders = (value as { orders?: unknown } | null)?.orders;
   if (!Array.isArray(orders)) return null;
+  // 응답이 외부 입력이라, 모양이 어긋난 항목은 버리고 맞는 것만 씁니다.
   return orders.filter((item): item is StripeOrderLookup => {
     const order = item as Partial<StripeOrderLookup> | null;
     return (
