@@ -1,6 +1,6 @@
 # 디저트 랜드(Dessert Land) — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `CHANGELOG.md`에 있습니다. 운영 문서: `docs/ARCHITECTURE.md`·`DEPLOYMENT.md`·`RUNBOOK.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, 결정 기록 `docs/adr/`, 로드맵 `ROADMAP.md`, 보안 `SECURITY.md`. `next dev`의 자동 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로, 이 파일은 손으로 관리합니다.
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/DEVELOPMENT.md`, `CHANGELOG.md`에 있습니다. 운영 문서: `docs/ARCHITECTURE.md`·`DEPLOYMENT.md`·`RUNBOOK.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, 결정 기록 `docs/adr/`, 로드맵 `ROADMAP.md`, 보안 `SECURITY.md`. `next dev`의 자동 안내 블록은 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로, 이 파일은 손으로 관리합니다.
 
 ## 1. 프로젝트 개요
 
@@ -20,9 +20,9 @@
 - 패키지 매니저: pnpm(`packageManager` `pnpm@12.16.1`), Node.js 22(`.nvmrc`)
 - `corepack enable pnpm` → `pnpm install`(`prepare`가 `panda codegen`과 한중일 글꼴 복사 `scripts/copy-cjk-fonts.mjs` → `public/fonts/cjk/`, git 제외) → `pnpm dev`(http://localhost:3000)
 - 환경 변수(이름만, `.env.example` → `.env.local`): `STRIPE_SECRET_KEY`(테스트 키만), `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_DEMO`(비우거나 1이면 공개 데모: 어드민 둘러보기·쇼핑몰 반영, 0이면 끔), `ADMIN_PASSWORD`(데모가 꺼진 어드민 비밀번호), `NEXT_PUBLIC_SITE_URL`(도메인 연결 시), `E2E_PORT`·`BASE_URL`(테스트·스크린샷)
-- `.env` 없이, 인터넷이 끊겨도 모든 화면이 내용과 함께 떠야 합니다. 결제는 키가 없거나 Stripe 세션 만들기가 실패(502·네트워크 오류)하면 내장 테스트 결제창(`POST /api/payments`)으로 바꾸고 `role="status"`로 알리며, 추천은 키가 없거나 실패·시간 초과(30초)면 규칙 기반 기본 추천("기본 추천 (AI 미사용)")입니다. 글꼴은 모두 같은 출처(Gilda Display `next/font/local`, 일본어·중국어 Fontsource 복사본, HS봄바람체 저장소 파일)이고 외부 글꼴 서버(Google Fonts)를 쓰지 않습니다. 자세한 표는 `docs/development.md`의 "오프라인·외부 서비스 대체".
+- `.env` 없이, 인터넷이 끊겨도 모든 화면이 내용과 함께 떠야 합니다. 결제는 키가 없거나 Stripe 세션 만들기가 실패(502·네트워크 오류)하면 내장 테스트 결제창(`POST /api/payments`)으로 바꾸고 `role="status"`로 알리며, 추천은 키가 없거나 실패·시간 초과(30초)면 규칙 기반 기본 추천("기본 추천 (AI 미사용)")입니다. 글꼴은 모두 같은 출처(Gilda Display `next/font/local`, 일본어·중국어 Fontsource 복사본, HS봄바람체 저장소 파일)이고 외부 글꼴 서버(Google Fonts)를 쓰지 않습니다. 자세한 표는 `docs/DEVELOPMENT.md`의 "오프라인·외부 서비스 대체".
 - 그 밖의 명령: `pnpm storybook`, `pnpm analyze`, `pnpm fonts`, `pnpm screenshots`(Stripe 키 없이 `pnpm build && pnpm start` 뒤 `BASE_URL` 지정)
-- 언어·상품을 더할 때는 `docs/development.md`의 "언어 추가"·"상품 추가" 순서를 따릅니다(메시지 파일, 통화, 맛, 사진 출처, 새 문자 체계면 `CJK_FONTS`와 `copy-cjk-fonts.mjs`의 `LOCALES`).
+- 언어·상품을 더할 때는 `docs/DEVELOPMENT.md`의 "언어 추가"·"상품 추가" 순서를 따릅니다(메시지 파일, 통화, 맛, 사진 출처, 새 문자 체계면 `CJK_FONTS`와 `copy-cjk-fonts.mjs`의 `LOCALES`).
 
 ## 4. 검사·테스트 명령
 
@@ -38,7 +38,7 @@
 | `pnpm size` / `pnpm lhci`          | 번들 예산(쇼핑몰 JS 367·CSS 21, 어드민 JS 210·CSS 54 kB, gzip) / Lighthouse(먼저 `build`)                      |
 
 - CI(`.github/workflows/ci.yml`)는 `pnpm check <단계>`를 부릅니다: 경로 필터(문서만이면 건너뜀) → static(타입·린트·FSD·커버리지, 표는 실행 요약) ∥ build+size → 빌드 결과를 받아 e2e 2샤드 ∥ lhci → 필수 검사 `check`. 실패할 때만 리포트·차이 이미지를 7일 보관합니다. Lighthouse는 `--upload.target=filesystem`.
-- 시각 회귀(`e2e/visual*.spec.ts`, 기준 이미지 `e2e/__screenshots__`)는 Linux에서만 비교합니다. 화면을 바꿨으면 CI 실패 결과물(`playwright-1`·`playwright-2`의 `test-results/**/*-actual.png`)로 기준 이미지를 바꿉니다(`docs/development.md` "시각 회귀").
+- 시각 회귀(`e2e/visual*.spec.ts`, 기준 이미지 `e2e/__screenshots__`)는 Linux에서만 비교합니다. 화면을 바꿨으면 CI 실패 결과물(`playwright-1`·`playwright-2`의 `test-results/**/*-actual.png`)로 기준 이미지를 바꿉니다(`docs/DEVELOPMENT.md` "시각 회귀").
 - 오프라인 E2E(`e2e/offline.spec.ts`, 데스크톱·모바일)는 localhost 밖 요청을 모두 막고 `.env` 없이 빌드한 앱의 모든 라우트(쇼핑몰 10개 언어·어드민)·결제·Storybook이 뜨는지, 외부 요청·스크립트 오류 0건, axe를 봅니다. 장애 E2E(`e2e/outage.spec.ts`, 장애 서버 `E2E_MSW=outage`)는 키가 있는 배포본에서 Stripe·Claude가 끊긴 경우를 봅니다. 따로 돌릴 때는 `pnpm build && pnpm exec playwright test e2e/offline.spec.ts`.
 - API 목업은 MSW 한곳(`src/_app/mocks`)에 둡니다. 테스트에서 `vi.stubGlobal("fetch")`로 가짜를 만들지 말고 `server.use(http…)`를 씁니다. `pnpm e2e`는 같은 빌드를 MSW 목업 서버(`E2E_MSW=1`, 포트 `E2E_MOCK_PORT`=E2E 포트+1)로 한 번 더 띄워 키가 있는 흐름(`e2e/mocked.spec.ts`)을 봅니다.
 - 테스트 원칙(Testing Library): 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 단위·컴포넌트는 코드 옆 `*.test.ts(x)`(Vitest + Testing Library, jsdom), 화면 흐름·잘림·넘침은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook a11y 애드온)로 검사합니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
@@ -67,7 +67,7 @@
 ## 7. 배포·릴리스
 
 - Cloudflare Workers `dessert-land-ryushin01`(`@opennextjs/cloudflare`, `wrangler.jsonc`·`open-next.config.ts`). `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm cf:deploy`로 배포합니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(OAuth `wrangler login`). Workers 무료 한도(요청당 CPU 10ms 등)는 `docs/DEPLOYMENT.md`. Vercel(`dessert-land`)은 2026-12-06 팀 일시 중지로 떠났고, 되돌리는 방법도 같은 문서에 있습니다.
-- 데모: 운영 주소가 곧 데모이며(운영 환경 변수 `NEXT_PUBLIC_DEMO=1`) 쇼핑몰은 로그인이 없고, 어드민은 "관리자로 둘러보기"로 들어갑니다(고친 값은 이 브라우저에만, 자세한 구조는 `docs/development.md` "어드민"). Stripe 테스트 키가 있으면 Stripe Checkout, 없으면 내장 테스트 결제창을 씁니다. 주문은 서버에 저장하지 않고 브라우저에만 남깁니다(최근 20건).
+- 데모: 운영 주소가 곧 데모이며(운영 환경 변수 `NEXT_PUBLIC_DEMO=1`) 쇼핑몰은 로그인이 없고, 어드민은 "관리자로 둘러보기"로 들어갑니다(고친 값은 이 브라우저에만, 자세한 구조는 `docs/DEVELOPMENT.md` "어드민"). Stripe 테스트 키가 있으면 Stripe Checkout, 없으면 내장 테스트 결제창을 씁니다. 주문은 서버에 저장하지 않고 브라우저에만 남깁니다(최근 20건).
 - 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절.
 - 릴리스 뒤 백업 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `DessertLand v1.0.0 고도화 계획.md`에 진행 기록, 소개가 바뀌면 프로필 `ryushin01/ryushin01` README 표 갱신.
 

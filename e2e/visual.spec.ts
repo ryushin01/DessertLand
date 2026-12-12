@@ -4,7 +4,7 @@ import { expect, test, type Page } from "./fixtures";
  * 시각 회귀: 쇼핑몰·어드민 주요 화면(데스크톱·모바일)과 Storybook 이야기를 기준 이미지와 비교합니다.
  * - 기준 이미지는 Linux CI 결과물입니다(e2e/__screenshots__). 글자 그리기가 운영체제마다 달라, 다른 운영체제에서는
  *   비교를 건너뜁니다(playwright.config.ts의 ignoreSnapshots). 화면을 바꿨으면 CI가 올린 결과물로 기준 이미지를 바꿉니다
- *   (docs/development.md "시각 회귀").
+ *   (docs/DEVELOPMENT.md "시각 회귀").
  * - 움직임은 멈춥니다: 움직임 줄이기(reduced motion)로 GSAP 글자 등장·Lenis·커서 효과를 끄고, CSS 애니메이션도 멈추며,
  *   WebGL 캔버스는 가립니다. 날짜가 화면에 나오므로 시계를 고정합니다.
  */

@@ -14,4 +14,4 @@
 | `/api/admin/refunds`       | POST            | 환불(데모는 내장 테스트 결제 환불, 그 밖은 Stripe 테스트 모드 환불 API).                              |
 | `/api/admin/product-texts` | GET             | 상품 편집용 언어별 원문.                                                                              |
 
-어드민 API는 요청마다 세션을 다시 확인합니다. 응답·요청 모양은 각 슬라이스의 검사 함수(`isSessionId`, `parseRecommendEvent` 등)와 `docs/development.md`의 해당 절을 따릅니다.
+어드민 API는 요청마다 세션을 다시 확인합니다. 응답·요청 모양은 각 슬라이스의 검사 함수(`isSessionId`, `parseRecommendEvent` 등)와 `docs/DEVELOPMENT.md`의 해당 절을 따릅니다.
