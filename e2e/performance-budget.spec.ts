@@ -5,7 +5,7 @@ import { expect, test, type APIRequestContext } from "./fixtures";
 
 /**
  * 첫 화면 HTML이 요구하는 JS의 압축 크기(KB) 상한입니다.
- * 넘으면 먼저 `pnpm analyze`로 원인을 확인하고, 올려야 한다면 docs/development.md의 기준 수치도 고칩니다.
+ * 넘으면 먼저 `pnpm analyze`로 원인을 확인하고, 올려야 한다면 docs/DEVELOPMENT.md의 기준 수치도 고칩니다.
  * 링크 프리페치로 나중에 받는 코드는 첫 화면을 막지 않으므로 세지 않습니다.
  */
 const JS_BUDGET_KB: Record<string, number> = {

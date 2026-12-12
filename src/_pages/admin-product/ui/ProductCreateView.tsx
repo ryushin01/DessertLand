@@ -85,7 +85,7 @@ export function ProductCreateView() {
       />
       <p className={kit.notice}>
         새 상품은 이 브라우저의 어드민에만 저장됩니다. 쇼핑몰의 상품 페이지와 결제 가격표는 저장소의
-        카탈로그로 미리 만들어 두므로, 실제로 판매하려면 <code>docs/development.md</code>의
+        카탈로그로 미리 만들어 두므로, 실제로 판매하려면 <code>docs/DEVELOPMENT.md</code>의
         &lsquo;상품 추가&rsquo; 순서로 카탈로그에 더해야 합니다.
       </p>
       <form className={styles.form} onSubmit={submit} noValidate aria-label="새 상품">
