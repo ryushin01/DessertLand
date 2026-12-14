@@ -8,7 +8,11 @@ const OUT = "docs/images";
 const browser = await chromium.launch();
 
 async function open(path, viewport = { width: 1440, height: 900 }, scale = 1) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, isMobile: scale > 1 });
+  const context = await browser.newContext({
+    viewport,
+    deviceScaleFactor: scale,
+    isMobile: scale > 1,
+  });
   const page = await context.newPage();
   await page.goto(BASE + path, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
@@ -38,7 +42,9 @@ async function imagesReady(page) {
         [...document.images]
           .filter((image) => {
             const rect = image.getBoundingClientRect();
-            return image.complete && rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
+            return (
+              image.complete && rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0
+            );
           })
           .map((image) => image.decode().catch(() => {})),
       ),
@@ -72,7 +78,10 @@ async function scrollToHeading(page, text, ratio) {
     ([label, at]) => {
       const element = [...document.querySelectorAll("h1, h2, h3, p, span, a")]
         .filter((el) => el.textContent?.trim() === label)
-        .sort((a, b) => parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize))[0];
+        .sort(
+          (a, b) =>
+            parseFloat(getComputedStyle(b).fontSize) - parseFloat(getComputedStyle(a).fontSize),
+        )[0];
       if (!element) throw new Error(`${label}을(를) 찾지 못했습니다.`);
       return element.getBoundingClientRect().top + window.scrollY - window.innerHeight * at;
     },
@@ -85,7 +94,9 @@ async function scrollToHeading(page, text, ratio) {
 async function scrollToSection(page, text, progress) {
   const y = await page.evaluate(
     ([label, ratio]) => {
-      const section = [...document.querySelectorAll("main section")].find((el) => el.textContent?.includes(label));
+      const section = [...document.querySelectorAll("main section")].find((el) =>
+        el.textContent?.includes(label),
+      );
       if (!section) throw new Error(`${label} 구역을 찾지 못했습니다.`);
       const top = section.getBoundingClientRect().top + window.scrollY;
       return top + Math.max(0, section.offsetHeight - window.innerHeight) * ratio;
@@ -116,11 +127,12 @@ async function scrollToSection(page, text, progress) {
   await shot(page, "shop");
   await context.close();
 }
-// 상품 목록의 찾기·맛 필터
+// 상품 목록의 찾기·맛 필터·정렬
 {
   const { page, context } = await open("/ko/shop");
   await page.getByRole("searchbox", { name: "이름이나 나라로 찾기" }).fill("일본");
   await page.getByRole("group", { name: "맛" }).getByRole("button", { name: "가벼운 맛" }).click();
+  await page.getByRole("combobox", { name: "정렬" }).selectOption({ label: "가격 낮은순" });
   await page.waitForTimeout(1500);
   await parkCursor(page);
   await shot(page, "shop-filters");
@@ -137,13 +149,19 @@ async function scrollToSection(page, text, progress) {
 
 // 주문 완료: 내장 테스트 결제창으로 결제를 마칩니다(가상 주문자, 실제 청구 없음).
 {
-  const { page, context } = await open("/ko/checkout?buy=strawberry-shortcake&qty=1", { width: 1440, height: 1000 });
+  const { page, context } = await open("/ko/checkout?buy=strawberry-shortcake&qty=1", {
+    width: 1440,
+    height: 1000,
+  });
   await page.getByLabel("받는 분 이름").fill("홍길동");
   await page.getByLabel("이메일").fill("demo@example.com");
   await page.getByLabel("배송 주소").fill("서울시 가상구 예시로 1");
   await page.getByRole("radio", { name: "간편결제" }).check();
   await page.getByRole("button", { name: /결제하기$/ }).click();
-  await page.getByRole("dialog", { name: "테스트 결제창" }).getByRole("button", { name: "결제 승인" }).click();
+  await page
+    .getByRole("dialog", { name: "테스트 결제창" })
+    .getByRole("button", { name: "결제 승인" })
+    .click();
   await page.getByRole("heading", { level: 1, name: "주문이 완료되었습니다" }).waitFor();
   await page.waitForTimeout(1500);
   await parkCursor(page);
