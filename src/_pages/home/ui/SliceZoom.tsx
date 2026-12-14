@@ -22,7 +22,13 @@ const mask = css({
   color: "white",
   mixBlendMode: "multiply",
   fontFamily: "display",
-  fontSize: "24vw",
+  // Gilda Display는 획이 가늘어 사진이 글자 면적의 20%만 보이고 어두운 사진에서는 글자로 읽히지 않습니다.
+  // 같은 색 외곽선으로 획을 굵히고(사진이 보이는 면적 33% 이상), 굵어진 만큼 자간을 벌려 글자끼리 닿지 않게 합니다.
+  fontSize: "19.5vw",
+  WebkitTextStroke: "0.06em white",
+  letterSpacing: "0.15em",
+  // 자간은 마지막 글자 뒤에도 붙으므로 앞에도 같은 만큼 넣어 가운데를 맞춥니다.
+  textIndent: "0.15em",
   lineHeight: "1",
   willChange: "transform",
   _motionOff: { display: "none" },

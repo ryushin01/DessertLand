@@ -81,6 +81,95 @@ test.describe("움직임 줄이기", () => {
   });
 });
 
+test.describe("넓은 화면 SWEET 줌", () => {
+  // 화면을 찍은 PNG를 페이지 안 캔버스로 읽으려고 data: 주소 fetch를 CSP에서 풉니다(테스트 전용).
+  test.use({ viewport: { width: 1440, height: 900 }, bypassCSP: true });
+
+  test("줌이 시작될 때 사진이 SWEET 글자 면적을 충분히 채우고, 다섯 글자는 서로 닿지 않습니다", async ({
+    page,
+  }) => {
+    // 사진을 흰 단색으로 돌려줘, 화면에 밝게 남는 곳이 곧 글자 마스크가 사진을 보여 주는 곳이 되게 합니다.
+    await page.route("**/*black-forest-cake*", (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#fff"/></svg>',
+      }),
+    );
+    // 첫 방문 숫자 로더(막)가 화면을 덮은 채 찍히지 않게, 이미 본 것으로 표시해 건너뜁니다.
+    await page.addInitScript(() => sessionStorage.setItem("dessert-land.intro-seen", "1"));
+    await page.goto("/ko");
+    await page.evaluate(() => document.fonts.ready);
+    // 구역 맨 위(진행도 0)로 옮겨 마스크가 원래 크기일 때를 잽니다.
+    await page.evaluate(() => {
+      const section = document.getElementById("zoom");
+      if (section) window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY);
+    });
+    // 지연 로딩 사진이 다 그려진 뒤에 찍습니다.
+    await expect
+      .poll(() =>
+        page
+          .locator("#zoom img")
+          .evaluate(
+            (image) =>
+              image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+          ),
+      )
+      .toBe(true);
+    // 장식용 마스크(aria-hidden)라 역할이 없어 data 속성으로 찾습니다. 스크롤 연출이 원래 크기로 돌아올 때까지 기다립니다.
+    const mask = page.locator("#zoom [data-mask]");
+    // 부드러운 스크롤이 구역 맨 위에 닿은 뒤에 잽니다.
+    await expect
+      .poll(() =>
+        page.locator("#zoom").evaluate((element) => Math.abs(element.getBoundingClientRect().top)),
+      )
+      .toBeLessThan(1);
+    await expect
+      .poll(() => mask.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a))
+      .toBeCloseTo(1, 2);
+    const box = await mask.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const rect = range.getBoundingClientRect();
+      return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
+    });
+    const png = (await page.screenshot({ clip: box })).toString("base64");
+    const { coverage, letters } = await page.evaluate(async (data) => {
+      const bitmap = await createImageBitmap(
+        await (await fetch(`data:image/png;base64,${data}`)).blob(),
+      );
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const context = canvas.getContext("2d");
+      if (!context) return { coverage: 0, letters: 0 };
+      context.drawImage(bitmap, 0, 0);
+      const {
+        data: pixels,
+        width,
+        height,
+      } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+      const columns = new Array<boolean>(width).fill(false);
+      let bright = 0;
+      let top = height;
+      let bottom = 0;
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          if ((pixels[(y * width + x) * 4] ?? 0) <= 128) continue;
+          bright += 1;
+          columns[x] = true;
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+      }
+      // 밝은 열이 끊기지 않고 이어진 덩어리 수 = 서로 떨어져 보이는 글자 수.
+      const runs = columns.filter((on, x) => on && !columns[x - 1]).length;
+      // 글자 높이(잉크가 있는 줄) 안에서 사진이 보이는 비율입니다.
+      return { coverage: bright / (width * Math.max(1, bottom - top + 1)), letters: runs };
+    }, png);
+    // 획이 가는 세리프 그대로면 사진이 20%만 보여 글자 사이 빈 곳이 더 크게 읽힙니다.
+    expect(coverage).toBeGreaterThanOrEqual(0.33);
+    expect(letters).toBe(5);
+  });
+});
+
 test("사용자가 움직임을 멈출 수 있습니다", async ({ page }) => {
   await page.goto("/ko");
   await page.getByRole("button", { name: "움직임 멈추기" }).click();
