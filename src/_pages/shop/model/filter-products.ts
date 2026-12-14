@@ -69,6 +69,7 @@ export function hasFilters({ query, excluded, tastes }: ShopFilters): boolean {
 export const SHOP_SORTS = ["default", "priceAsc", "priceDesc", "name"] as const;
 export type ShopSort = (typeof SHOP_SORTS)[number];
 
+/** 선택 칸에서 온 문자열이 정해 둔 순서 가운데 하나인지 확인합니다(`as` 단언 없이 타입을 좁힘). */
 export function isShopSort(value: string): value is ShopSort {
   return SHOP_SORTS.some((sort) => sort === value);
 }
@@ -83,12 +84,14 @@ export function sortProducts(
   name: (slug: string) => string,
   locale: string,
 ): Product[] {
+  // 기본 순서도 새 배열로 돌려줘, 받는 쪽이 고쳐도 원본이 바뀌지 않게 합니다.
   if (sort === "default") return [...products];
   if (sort === "name") {
     // 그 언어의 사전 순서(가나다, あいう, ABC)로 비교합니다. 비교기는 한 번만 만듭니다.
     const collator = new Intl.Collator(locale);
     return products.toSorted((a, b) => collator.compare(name(a.slug), name(b.slug)));
   }
+  // 낮은순은 1, 높은순은 -1을 곱해 같은 비교식으로 방향만 뒤집습니다.
   const direction = sort === "priceAsc" ? 1 : -1;
   // toSorted는 안정 정렬이라 가격이 같은 상품은 카탈로그 순서를 지킵니다.
   return products.toSorted((a, b) => (a.priceUsd - b.priceUsd) * direction);
