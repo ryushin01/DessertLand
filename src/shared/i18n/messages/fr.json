@@ -52,6 +52,13 @@
     "allergenFilter": "Sans",
     "noResults": "Aucun dessert ne correspond. Modifiez ou effacez les filtres.",
     "reset": "Effacer les filtres",
+    "sortLabel": "Trier par",
+    "sort": {
+      "default": "Sélection",
+      "priceAsc": "Prix croissant",
+      "priceDesc": "Prix décroissant",
+      "name": "Nom"
+    },
     "add": "Ajouter {name} au panier",
     "addShort": "Ajouter",
     "view": "Voir",

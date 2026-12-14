@@ -52,6 +52,13 @@
     "allergenFilter": "Sem",
     "noResults": "Nenhuma sobremesa corresponde. Altere ou limpe os filtros.",
     "reset": "Limpar filtros",
+    "sortLabel": "Ordenar por",
+    "sort": {
+      "default": "Destaques",
+      "priceAsc": "Preço: do menor ao maior",
+      "priceDesc": "Preço: do maior ao menor",
+      "name": "Nome"
+    },
     "add": "Adicionar {name} ao carrinho",
     "addShort": "Adicionar",
     "view": "Ver",

@@ -18,7 +18,16 @@ import {
 import { Link } from "@/shared/i18n";
 import { useMotionEnabled } from "@/shared/lib/motion";
 
-import { NO_FILTERS, filterProducts, hasFilters, type ShopFilters } from "../model/filter-products";
+import {
+  NO_FILTERS,
+  SHOP_SORTS,
+  filterProducts,
+  hasFilters,
+  isShopSort,
+  sortProducts,
+  type ShopFilters,
+  type ShopSort,
+} from "../model/filter-products";
 import { ProductScroller } from "./ProductScroller";
 import { pill, pillList } from "./pill";
 
@@ -64,7 +73,7 @@ type ShopBrowserProps = {
   categoryKey: string;
 };
 
-/** 이름·나라 찾기, 맛 고르기, 빼고 싶은 성분으로 목록을 좁힙니다. 주소는 바꾸지 않아 목록 페이지는 정적으로 남습니다. */
+/** 이름·나라 찾기, 맛 고르기, 빼고 싶은 성분으로 목록을 좁히고 가격·이름 순서로 늘어놓습니다. 주소는 바꾸지 않아 목록 페이지는 정적으로 남습니다. */
 export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: ShopBrowserProps) {
   const t = useTranslations("shop");
   const tAdvisor = useTranslations("advisor");
@@ -80,19 +89,27 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
   // 입력하는 동안 목록 다시 그리기가 글자 입력을 막지 않게 합니다.
   // 입력은 즉시 반영하고, 무거운 목록 거르기·그리기는 한 박자 늦춰 글자 입력이 끊기지 않게 합니다.
   const deferred = useDeferredValue(filters);
+  // 목록 순서. 주소에 남기지 않아 목록 페이지는 정적으로 남고, 처음에는 카탈로그 순서입니다.
+  const [sort, setSort] = useState<ShopSort>("default");
 
   const visible = useMemo(
     () =>
-      filterProducts(products, deferred, {
-        name: productName,
-        country: (product) => countryName(product.country, locale),
-        // 맛은 어드민이 고친 값이 있으면 그것을, 없으면 서버가 넘겨 준 기본 맛 표를 씁니다.
-        tastes: (slug) => overrides[slug]?.tastes ?? tastesBySlug[slug] ?? [],
-      }),
-    [products, deferred, productName, locale, tastesBySlug, overrides],
+      // 먼저 거르고, 남은 것만 고른 순서로 늘어놓습니다.
+      sortProducts(
+        filterProducts(products, deferred, {
+          name: productName,
+          country: (product) => countryName(product.country, locale),
+          // 맛은 어드민이 고친 값이 있으면 그것을, 없으면 서버가 넘겨 준 기본 맛 표를 씁니다.
+          tastes: (slug) => overrides[slug]?.tastes ?? tastesBySlug[slug] ?? [],
+        }),
+        sort,
+        productName,
+        locale,
+      ),
+    [products, deferred, productName, locale, tastesBySlug, overrides, sort],
   );
   // 분류·검색어·맛·성분이 바뀔 때마다 달라지는 키입니다. 키가 바뀌면 React가 목록을 새로 만들어 화면 전환(ViewTransition)이 일어납니다.
-  const listKey = `${categoryKey}|${deferred.query.trim()}|${deferred.tastes.join()}|${deferred.excluded.join()}`;
+  const listKey = `${categoryKey}|${deferred.query.trim()}|${deferred.tastes.join()}|${deferred.excluded.join()}|${sort}`;
 
   return (
     <>
@@ -162,6 +179,27 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
               ))}
             </ul>
           </div>
+        </div>
+        {/* 정렬 칸은 검색 칸과 같은 모양(field·search)을 그대로 써서 CSS를 늘리지 않습니다. */}
+        <div className={field}>
+          <label htmlFor="shop-sort" className={label}>
+            {t("sortLabel")}
+          </label>
+          <select
+            id="shop-sort"
+            className={search}
+            value={sort}
+            onChange={(event) => {
+              // 선택지 밖의 값(개발자 도구로 고친 값 등)은 받지 않습니다.
+              if (isShopSort(event.target.value)) setSort(event.target.value);
+            }}
+          >
+            {SHOP_SORTS.map((option) => (
+              <option key={option} value={option}>
+                {t(`sort.${option}`)}
+              </option>
+            ))}
+          </select>
         </div>
         <p role="status">{t("results", { count: visible.length })}</p>
         {visible.length === 0 ? (

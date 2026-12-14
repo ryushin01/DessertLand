@@ -4,7 +4,14 @@ import { PRODUCTS, countryName, getProduct } from "@/entities/product";
 import { productTastes } from "@/entities/product/index.server";
 import messages from "@/shared/i18n/messages/ko.json";
 
-import { NO_FILTERS, filterProducts, foldText, hasFilters } from "./filter-products";
+import {
+  NO_FILTERS,
+  SHOP_SORTS,
+  filterProducts,
+  foldText,
+  hasFilters,
+  sortProducts,
+} from "./filter-products";
 
 const names = messages.products as Record<string, { name: string }>;
 const words = {
@@ -57,5 +64,42 @@ describe("filterProducts", () => {
       "espresso",
     ]);
     expect(hasFilters({ ...NO_FILTERS, tastes: ["coffee"] })).toBe(true);
+  });
+});
+
+describe("sortProducts", () => {
+  const sample = PRODUCTS.slice(0, 30);
+
+  it("기본 순서는 받은 목록 그대로이고 원본을 바꾸지 않습니다", () => {
+    const before = sample.map(({ slug }) => slug);
+    expect(sortProducts(sample, "default", words.name, "ko").map(({ slug }) => slug)).toEqual(
+      before,
+    );
+    sortProducts(sample, "priceAsc", words.name, "ko");
+    expect(sample.map(({ slug }) => slug)).toEqual(before);
+  });
+
+  it("가격 낮은순·높은순으로 늘어놓고, 가격이 같으면 원래 순서를 지킵니다", () => {
+    const asc = sortProducts(sample, "priceAsc", words.name, "ko");
+    expect(asc.map(({ priceUsd }) => priceUsd)).toEqual(
+      sample.map(({ priceUsd }) => priceUsd).sort((a, b) => a - b),
+    );
+    const desc = sortProducts(sample, "priceDesc", words.name, "ko");
+    expect(desc[0]?.priceUsd).toBe(Math.max(...sample.map(({ priceUsd }) => priceUsd)));
+    // 같은 가격끼리는 카탈로그 순서 그대로(정렬할 때마다 줄이 뒤바뀌지 않게)
+    const same = asc
+      .filter(({ priceUsd }) => priceUsd === asc[0]?.priceUsd)
+      .map(({ slug }) => slug);
+    expect(same).toEqual(
+      sample.filter(({ priceUsd }) => priceUsd === asc[0]?.priceUsd).map(({ slug }) => slug),
+    );
+  });
+
+  it("이름순은 그 언어의 이름으로 비교합니다", () => {
+    const byName = sortProducts(sample, "name", words.name, "ko").map(({ slug }) =>
+      words.name(slug),
+    );
+    expect(byName).toEqual([...byName].sort(new Intl.Collator("ko").compare));
+    expect(SHOP_SORTS).toEqual(["default", "priceAsc", "priceDesc", "name"]);
   });
 });

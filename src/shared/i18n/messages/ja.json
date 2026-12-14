@@ -52,6 +52,13 @@
     "allergenFilter": "除きたい成分",
     "noResults": "条件に合うデザートがありません。条件を変えるか、クリアしてください。",
     "reset": "条件をクリア",
+    "sortLabel": "並び替え",
+    "sort": {
+      "default": "おすすめ順",
+      "priceAsc": "価格の安い順",
+      "priceDesc": "価格の高い順",
+      "name": "名前順"
+    },
     "add": "{name}をカートに追加",
     "addShort": "追加",
     "view": "見る",

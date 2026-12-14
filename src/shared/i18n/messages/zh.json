@@ -52,6 +52,13 @@
     "allergenFilter": "想排除的成分",
     "noResults": "没有符合条件的甜点。请修改或清除条件。",
     "reset": "清除条件",
+    "sortLabel": "排序",
+    "sort": {
+      "default": "默认顺序",
+      "priceAsc": "价格从低到高",
+      "priceDesc": "价格从高到低",
+      "name": "按名称"
+    },
     "add": "将{name}加入购物车",
     "addShort": "加入",
     "view": "查看",
