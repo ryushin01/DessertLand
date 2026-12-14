@@ -408,6 +408,61 @@ test("이름·나라로 찾고, 맛과 빼고 싶은 성분으로 좁히며, 없
   await expect(nuts).toHaveAttribute("aria-pressed", "false");
 });
 
+test("목록을 가격·이름 순서로 늘어놓고, 기본 순서로 되돌릴 수 있습니다", async ({ page }) => {
+  await page.goto("/ko/shop");
+  const rows = page.locator("li[data-slug]");
+  await expect(rows).toHaveCount(175);
+  const slugs = () => rows.evaluateAll((items) => items.map((item) => item.dataset.slug ?? ""));
+  // 줄마다 마지막에 적힌 원화 금액(₩12,000)을 숫자로 읽습니다.
+  const prices = () =>
+    rows.evaluateAll((items) =>
+      items.map((item) =>
+        Number((item.textContent?.match(/₩\s?([\d,]+)/g) ?? []).at(-1)?.replace(/[^\d]/g, "")),
+      ),
+    );
+  const names = () =>
+    rows
+      .locator("a[data-active]")
+      .evaluateAll((links) => links.map((link) => link.textContent ?? ""));
+  const original = await slugs();
+
+  const sort = page.getByRole("combobox", { name: "정렬" });
+  await expect(sort).toHaveValue("default");
+  await sort.selectOption({ label: "가격 낮은순" });
+  // 순서가 바뀔 때까지 기다린 뒤 값을 읽습니다(고정 대기 대신 조건 대기).
+  await expect
+    .poll(async () =>
+      (await prices()).every((price, i, all) => i === 0 || (all[i - 1] ?? 0) <= price),
+    )
+    .toBe(true);
+  expect((await prices()).every((price) => price > 0)).toBe(true);
+
+  await sort.selectOption({ label: "가격 높은순" });
+  await expect
+    .poll(async () =>
+      (await prices()).every((price, i, all) => i === 0 || (all[i - 1] ?? 0) >= price),
+    )
+    .toBe(true);
+
+  await sort.selectOption({ label: "이름순" });
+  await expect
+    .poll(async () => {
+      const list = await names();
+      return list.join("|") === list.toSorted(new Intl.Collator("ko").compare).join("|");
+    })
+    .toBe(true);
+  // 정렬은 거른 결과에도 그대로 적용됩니다.
+  await page.getByRole("searchbox", { name: "이름이나 나라로 찾기" }).fill("일본");
+  await expect.poll(async () => (await names()).length).toBeLessThan(175);
+  const japan = await names();
+  expect(japan).toEqual(japan.toSorted(new Intl.Collator("ko").compare));
+  await page.getByRole("searchbox", { name: "이름이나 나라로 찾기" }).fill("");
+  await scan(page);
+
+  await sort.selectOption({ label: "기본 순서" });
+  await expect.poll(slugs).toEqual(original);
+});
+
 test("상품 상세는 검색 엔진에 이름과 가격을 구조화 데이터로 알립니다", async ({ page }) => {
   await page.goto("/ko/shop/baklava");
   const json = await page.locator('script[type="application/ld+json"]').textContent();

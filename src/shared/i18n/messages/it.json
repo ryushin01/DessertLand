@@ -52,6 +52,13 @@
     "allergenFilter": "Senza",
     "noResults": "Nessun dolce corrisponde. Modifica o cancella i filtri.",
     "reset": "Cancella filtri",
+    "sortLabel": "Ordina per",
+    "sort": {
+      "default": "In evidenza",
+      "priceAsc": "Prezzo crescente",
+      "priceDesc": "Prezzo decrescente",
+      "name": "Nome"
+    },
     "add": "Aggiungi {name} al carrello",
     "addShort": "Aggiungi",
     "view": "Vedi",

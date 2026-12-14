@@ -52,6 +52,13 @@
     "allergenFilter": "Leave out",
     "noResults": "No desserts match. Try changing or clearing the filters.",
     "reset": "Clear filters",
+    "sortLabel": "Sort by",
+    "sort": {
+      "default": "Featured",
+      "priceAsc": "Price: low to high",
+      "priceDesc": "Price: high to low",
+      "name": "Name"
+    },
     "add": "Add {name} to cart",
     "addShort": "Add",
     "view": "View",

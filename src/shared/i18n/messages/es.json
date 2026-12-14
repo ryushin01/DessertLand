@@ -52,6 +52,13 @@
     "allergenFilter": "Sin",
     "noResults": "Ningún postre coincide. Cambia o borra los filtros.",
     "reset": "Borrar filtros",
+    "sortLabel": "Ordenar por",
+    "sort": {
+      "default": "Destacados",
+      "priceAsc": "Precio: de menor a mayor",
+      "priceDesc": "Precio: de mayor a menor",
+      "name": "Nombre"
+    },
     "add": "Añadir {name} a la cesta",
     "addShort": "Añadir",
     "view": "Ver",

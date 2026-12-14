@@ -52,6 +52,13 @@
     "allergenFilter": "Olmasın",
     "noResults": "Eşleşen tatlı yok. Filtreleri değiştirin veya temizleyin.",
     "reset": "Filtreleri temizle",
+    "sortLabel": "Sırala",
+    "sort": {
+      "default": "Öne çıkanlar",
+      "priceAsc": "Fiyat: düşükten yükseğe",
+      "priceDesc": "Fiyat: yüksekten düşüğe",
+      "name": "Ada göre"
+    },
     "add": "{name} sepete ekle",
     "addShort": "Ekle",
     "view": "Gör",

@@ -52,6 +52,13 @@
     "allergenFilter": "Ohne",
     "noResults": "Kein Dessert passt. Ändern oder löschen Sie die Filter.",
     "reset": "Filter löschen",
+    "sortLabel": "Sortieren nach",
+    "sort": {
+      "default": "Empfohlen",
+      "priceAsc": "Preis aufsteigend",
+      "priceDesc": "Preis absteigend",
+      "name": "Name"
+    },
     "add": "{name} in den Warenkorb",
     "addShort": "Hinzufügen",
     "view": "Ansehen",
