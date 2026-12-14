@@ -221,9 +221,6 @@ importers:
       "@fontsource-variable/karla":
         specifier: ^5.3.0
         version: 5.3.0
-      "@fontsource/gilda-display":
-        specifier: ^5.3.0
-        version: 5.3.0
       "@fontsource/kaisei-decol":
         specifier: ^5.3.1
         version: 5.3.1
@@ -1565,12 +1562,6 @@ packages:
     resolution:
       {
         integrity: sha512-CypH/IGhvpU0I4sue6YG+ZDyx5heglFJAiU2NClTkKOh+jsqjZ7AAgWKGG59+X1dGCN/9L4BLLacCXD7TBBETA==,
-      }
-
-  "@fontsource/gilda-display@5.3.0":
-    resolution:
-      {
-        integrity: sha512-rthsd5gguuUl9qZvbjVDHQmVvdaXr9W+2o4zKbIzBsZ9wn4cG3HeguYL1rKlGJwdDBz/JZQjAJKxpLiv+kVqMg==,
       }
 
   "@fontsource/kaisei-decol@5.3.1":
@@ -11341,8 +11332,6 @@ snapshots:
       - typescript
 
   "@fontsource-variable/karla@5.3.0": {}
-
-  "@fontsource/gilda-display@5.3.0": {}
 
   "@fontsource/kaisei-decol@5.3.1": {}
 
