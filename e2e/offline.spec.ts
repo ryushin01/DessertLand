@@ -138,6 +138,7 @@ test.describe("오프라인", () => {
   for (const locale of LOCALES) {
     test.describe(`${locale} 쇼핑몰`, () => {
       test.beforeEach(({}, testInfo) => {
+        // 조건부 건너뜀(모바일): 10개 언어 × 모든 경로를 두 기기로 돌리면 너무 길어, 모바일은 대표 언어(MOBILE_LOCALES)만 봅니다.
         test.skip(
           testInfo.project.name === "mobile" && !MOBILE_LOCALES.includes(locale),
           "모바일은 대표 언어만 봅니다",

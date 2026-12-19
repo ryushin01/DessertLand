@@ -28,6 +28,7 @@ test("Storybook을 빌드했습니다", () => {
 
 for (const id of ids) {
   test(id, async ({ page, isMobile }) => {
+    // 조건부 건너뜀(모바일): 이야기는 화면 크기와 무관한 부품 단위라 기준 이미지를 데스크톱 한 벌만 둡니다.
     test.skip(isMobile, "이야기는 데스크톱 한 번만 비교합니다");
     await page.clock.setFixedTime(new Date("2026-11-27T12:00:00+09:00"));
     await page.goto(`/storybook/iframe.html?id=${id}&viewMode=story`);

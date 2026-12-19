@@ -240,6 +240,7 @@ test("언어 메뉴는 초점이 나가면 닫히고 다시 열면 현재 주소
   page,
   isMobile,
 }) => {
+  // 조건부 건너뜀(모바일): 터치 기기에는 Tab 초점 이동이 없어 데스크톱 프로젝트에서만 검사합니다.
   test.skip(isMobile, "키보드 초점 이동은 데스크톱에서 확인합니다");
   await page.goto("/ko/shop");
   const summary = page.getByText("KO", { exact: true });
@@ -674,6 +675,7 @@ test("결제 실패와 취소에도 입력과 장바구니를 유지합니다", 
 });
 
 test("결제창을 연 채 뒤로 가도 다음 페이지가 스크롤됩니다", async ({ page, isMobile }) => {
+  // 조건부 건너뜀(모바일): 스크롤 재개를 마우스 휠(page.mouse.wheel)로 확인하는데 터치 기기 에뮬레이션에서는 휠을 쓸 수 없어 데스크톱에서만 검사합니다.
   test.skip(isMobile, "부드러운 스크롤 상태는 데스크톱에서 확인합니다");
   await page.goto("/ko/shop/baklava");
   await page.getByRole("link", { name: "바로 구매" }).click();
@@ -690,6 +692,7 @@ test("결제창을 연 채 뒤로 가도 다음 페이지가 스크롤됩니다"
 });
 
 test.describe("낮은 화면의 모달", () => {
+  // 조건부 건너뜀(모바일): 마우스 휠(page.mouse.wheel)은 터치 기기 에뮬레이션에서 쓸 수 없어 데스크톱에서만 검사합니다.
   test.skip(({ isMobile }) => isMobile, "휠 스크롤은 데스크톱에서 확인합니다");
   test.use({ viewport: { width: 1000, height: 420 } });
 
@@ -932,6 +935,7 @@ test("키보드로 본문 바로가기와 장바구니를 쓸 수 있습니다",
 });
 
 test.describe("데스크톱 모션", () => {
+  // 조건부 건너뜀(모바일): 이 연출은 정밀 포인터(hover·마우스)에서만 켜지므로 터치 기기에서는 검사할 대상이 없습니다.
   test.skip(({ isMobile }) => isMobile, "정밀 포인터 전용 연출입니다");
 
   test("마우스 위치에 따라 가운데 손이 움직이고 커서가 따라옵니다", async ({ page }) => {

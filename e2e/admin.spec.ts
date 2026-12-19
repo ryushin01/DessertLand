@@ -102,6 +102,7 @@ test("주문 상태를 바꾸고 환불하면 처리 기록에 남고, 쇼핑몰
   await page.getByLabel("이메일").fill("demo@example.com");
   await page.getByLabel("배송 주소").fill("서울시 가상구 예시로 1");
   const stripe = page.getByRole("button", { name: /Stripe에서/ });
+  // 조건부 건너뜀(환경): Stripe 테스트 키가 있는 빌드는 Stripe Checkout으로 가므로 내장 결제 흐름을 검사할 수 없습니다(Stripe 흐름은 mocked.spec.ts).
   if (await stripe.isVisible().catch(() => false))
     test.skip(true, "Stripe 키가 있는 빌드는 내장 결제를 쓰지 않습니다");
   await page.getByRole("button", { name: /결제하기$/ }).click();
