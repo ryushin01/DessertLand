@@ -10,17 +10,26 @@ import { PRODUCTS } from "./catalog";
 /** 사진 출처는 화면이 아니라 docs/credits.md에 둡니다. "## 출처 이름" 부분마다 표를 머리글 이름으로 읽습니다. */
 const credits = readFileSync(join(process.cwd(), "docs", "credits.md"), "utf8");
 type Table = { section: string; columns: string[]; rows: string[][] };
+// pre-commit의 Prettier가 표 칸을 공백으로 맞추므로 칸마다 앞뒤 공백을 지우고 읽습니다.
 const splitCells = (line: string) =>
-  line.split(" | ").map((cell) => cell.replace(/^\| /, "").replace(/ \|$/, ""));
+  line
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split(" | ")
+    .map((cell) => cell.trim());
+// 머리글 다음의 구분선(| --- |)은 출처 줄이 아니므로 뺍니다.
+const isDivider = (line: string) => /^\|[\s|:-]+\|$/.test(line);
 const tables: Table[] = credits.split(/^## /m).flatMap((block) => {
   const lines = block.split("\n");
-  const header = lines.find((line) => line.startsWith("| 사진 |"));
+  const header = lines.find((line) => /^\| 사진 +\|/.test(line));
   if (!header) return [];
   return [
     {
       section: lines[0]!.trim(),
       columns: splitCells(header),
-      rows: lines.filter((line) => line.startsWith("| ") && line !== header).map(splitCells),
+      rows: lines
+        .filter((line) => line.startsWith("| ") && line !== header && !isDivider(line))
+        .map(splitCells),
     },
   ];
 });
@@ -34,7 +43,8 @@ const FREE_LICENSE = /^\[(CC0|Public domain|CC BY(-SA)? [0-9.]+[^\]]*)\]\(https?
 const SOURCES: Record<string, { columns: string[]; source: RegExp }> = {
   "Wikimedia Commons": {
     columns: ["사진", "저작자", "사용 허락", "원본"],
-    source: /^\[Wikimedia Commons\]\(https:\/\/commons\.wikimedia\.org\/wiki\/File:/,
+    // 주소에 괄호가 있으면 Prettier가 <주소> 꼴로 감쌉니다(같은 링크).
+    source: /^\[Wikimedia Commons\]\(<?https:\/\/commons\.wikimedia\.org\/wiki\/File:/,
   },
   Flickr: {
     columns: ["사진", "제목", "저작자", "사용 허락", "원본"],
