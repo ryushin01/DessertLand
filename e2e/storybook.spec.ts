@@ -26,6 +26,7 @@ test("Storybook을 빌드했습니다", () => {
 
 for (const id of ids) {
   test(`${id}: 오류 없이 그려집니다`, async ({ page, isMobile }) => {
+    // 조건부 건너뜀(모바일): 이야기 오류 검사는 기기와 무관해 데스크톱에서 한 번만 돌려 시간을 아낍니다.
     test.skip(isMobile, "이야기는 데스크톱에서 한 번만 봅니다");
     await page.goto(`/storybook/iframe.html?id=${id}&viewMode=story`);
     // 이야기가 그려지거나(뿌리에 내용이 생김) 오류 화면이 뜰 때까지 기다린 뒤 판단합니다.
