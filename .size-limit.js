@@ -35,6 +35,17 @@ function reach(start) {
   return seen;
 }
 
+/** Next 16.5부터 매니페스트가 경로를 `const p0 = "/_next/static/chunks/"` 같은 접두어 변수로 줄여 쓰므로(`p0+"abc.js"`), 정규식이 찾게 원래 경로로 펼칩니다. */
+function expandPrefixes(text) {
+  const prefixes = new Map(
+    [...text.matchAll(/\b(p\d+) = "([^"]*)"/g)].map(([, key, value]) => [key, value]),
+  );
+  // 선언된 접두어만 바꿔, 접두어가 없는 예전 형식은 그대로 둡니다.
+  return text.replace(/\b(p\d+)\+"/g, (match, key) =>
+    prefixes.has(key) ? `"${prefixes.get(key)}` : match,
+  );
+}
+
 function entries() {
   const manifests = walk(APP).filter((file) =>
     /client-reference-manifest\.js$|build-manifest\.json$/.test(file),
@@ -43,7 +54,7 @@ function entries() {
   const shop = new Set();
   for (const file of manifests) {
     const target = relative(APP, file).startsWith("admin") ? admin : shop;
-    for (const ref of chunkRefs(readFileSync(file, "utf8"))) target.add(ref);
+    for (const ref of chunkRefs(expandPrefixes(readFileSync(file, "utf8")))) target.add(ref);
   }
   return { admin: reach(admin), shop: reach(shop) };
 }
