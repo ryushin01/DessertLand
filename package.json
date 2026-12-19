@@ -35,7 +35,7 @@
     "@fontsource/noto-sans-sc": "^5.3.2",
     "@fontsource/noto-serif-sc": "^5.3.2",
     "@fontsource/zen-maru-gothic": "^5.3.2",
-    "@opennextjs/cloudflare": "^1.20.20",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@sentry/browser": "^11.26.0",
     "country-flag-icons": "1.6.20",
     "gsap": "^3.15.1",
@@ -49,7 +49,7 @@
     "server-only": "^0.0.1",
     "stripe": "^23.3.0",
     "web-vitals": "^6.2.3",
-    "wretch": "^3.0.9",
+    "wretch": "^3.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -79,8 +79,8 @@
     "jsdom": "^31.2.0",
     "lint-staged": "^17.7.0",
     "msw": "^3.0.10",
-    "msw-storybook-addon": "^3.0.3",
-    "postcss": "^8.5.34",
+    "msw-storybook-addon": "^3.0.4",
+    "postcss": "^8.5.35",
     "prettier": "^3.10.2",
     "size-limit": "^14.3.0",
     "steiger": "^0.10.0",
