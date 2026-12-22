@@ -9,6 +9,26 @@
 - 상태는 jotai, HTTP는 Wretch(`shared/api`), 모션은 GSAP·Lenis·OGL(GSAP은 `@/shared/lib/gsap`에서만 가져옴)입니다.
 - React 19.3 API: 상품 목록 필터 전환은 `<ViewTransition>`(움직임 줄이기에서는 끔), 이펙트 안의 이벤트 함수는 `useEffectEvent`, 브라우저 값 구독은 `useSyncExternalStore`를 씁니다. 브라우저 저장소 읽기·쓰기는 `shared/lib/storage`에서만 합니다.
 
+## 화면 경로
+
+`src/app/`의 페이지 파일은 아래 페이지 슬라이스(`src/_pages/<슬라이스>`)를 다시 내보내기만 합니다. 쇼핑몰 주소 앞에는 언어(`/ko`·`/en` 등 10개)가 붙고, 어드민은 언어 없이 `src/proxy.ts`의 `adminGate`가 세션을 확인합니다(`(console)`은 주소에 나타나지 않는 묶음 폴더).
+
+| 주소                                                             | 페이지 슬라이스                        | 화면                                             |
+| ---------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------ |
+| `/[locale]`                                                      | `home`                                 | 첫 화면(인터랙션·추천 `#advisor`)                |
+| `/[locale]/shop`·`/[locale]/shop/category/[category]`            | `shop`                                 | 상품 목록·분류별 목록(분류 밖 주소는 404)        |
+| `/[locale]/shop/[slug]`                                          | `product`                              | 상품 상세                                        |
+| `/[locale]/checkout`·`/[locale]/checkout/complete`               | `checkout`·`checkout-complete`         | 결제(테스트 결제)·결제 결과                      |
+| `/[locale]/orders`                                               | `orders`                               | 이 브라우저의 주문 내역                          |
+| `/[locale]/[...rest]`                                            | —                                      | 없는 주소는 `notFound()`                         |
+| `/admin/login`                                                   | `admin-login`                          | 어드민 들어가기(공개 데모는 "관리자로 둘러보기") |
+| `/admin`                                                         | `admin-dashboard`                      | 대시보드                                         |
+| `/admin/products`·`/admin/products/new`·`/admin/products/[slug]` | `admin-products`·`admin-product`       | 상품 목록·상품 추가·상품 수정                    |
+| `/admin/orders`·`/admin/orders/[id]`                             | `admin-orders`·`admin-order`           | 주문 목록·주문 상세                              |
+| `/admin/tastes`·`/admin/recommendations`                         | `admin-tastes`·`admin-recommendations` | 맛·성분·AI 추천 기록                             |
+
+API(`src/app/api`)는 [API.md](API.md)에 있습니다.
+
 ## 폴더 구조(Feature-Sliced Design)
 
 `_app → _pages → widgets → features → entities → shared` 순서로 위 층은 아래 층만 가져옵니다. 같은 층끼리는 가져오지 않고(필요하면 `entities/<대상>/@x/<소비자>.ts`), 슬라이스는 `index.ts`(서버 전용은 `index.server.ts`)로만 가져옵니다. Steiger(`pnpm lint:fsd`)가 검사합니다. `src/app/` 라우트 파일은 `_pages`·`_app`을 다시 내보내기만 하고, `src/proxy.ts`는 언어 라우팅입니다.
