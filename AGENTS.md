@@ -48,6 +48,7 @@
 - ESLint(`eslint-config-next` + jsx-a11y recommended 전부). Prettier 설정(`.prettierrc.json`)은 `printWidth: 100`뿐이며, 표준과 다른 점: format 스크립트·CI 서식 검사는 없습니다. CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)은 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다.
 - TypeScript strict(`tsconfig.json`의 `"strict": true`, `noUncheckedIndexedAccess`)를 유지하고 `any`·`as` 단언·`@ts-ignore`를 피합니다. 외부 입력(API 요청, 추천 스트림, 브라우저 저장값)은 서버·검사 함수로 다시 확인합니다(예: 금액은 서버가 카탈로그로 다시 계산, `parseRecommendEvent`, `isSessionId`).
 - 접근성 기준은 WCAG 2.2와 KWCAG 2.2이며, 자동 검사는 `eslint-plugin-jsx-a11y`와 axe(Storybook·Playwright)로 합니다. 네이티브 요소 먼저(장바구니 서랍은 `<dialog>` `showModal`), 텍스트 대비 4.5:1, 모든 기능 키보드 가능·초점 표시, 조작 크기 24px 이상(권장 44), 오류 칸에만 `aria-invalid`와 `aria-errormessage`·`aria-describedby` 연결(무엇이 잘못됐고 어떻게 고치는지), 바뀌는 안내는 `role="status"`(`<output>`에는 `aria-live`를 다시 쓰지 않음). axe를 통과해도 새 UI는 KWCAG 항목을 직접 점검합니다.
+- 정해 둔 예외(점검 시 고치지도 묻지도 않음): 장바구니 서랍(`widgets/cart-drawer/ui/CartDrawer.tsx`)의 `<dialog>` 배경을 누르면 닫는 동작은 마우스용 지름길이고 키보드는 Esc·닫기 버튼으로 닫으므로, 그 줄에서만 `jsx-a11y/click-events-have-key-events`·`no-noninteractive-element-interactions`를 끕니다(줄 위 이유 주석). 자동 생성 파일 `.storybook/public/mockServiceWorker.js`(MSW)의 `eslint-disable`도 그대로 둡니다. 새 예외가 필요하면 키보드 대안을 먼저 두고 이 목록에 더합니다.
 - 나라 이름은 `Intl.DisplayNames` 대신 고정 표(`entities/product/lib/country-names.ts`)에서 읽습니다(하이드레이션 불일치 방지). 사진을 바꿀 때는 이미지 캐시(31일) 때문에 파일 이름도 바꿉니다.
 
 ## 6. Git·PR
@@ -80,7 +81,7 @@
 - 지원 언어는 10개 이내로 유지합니다.
 - 상태(CI·배포·릴리스·주소)는 명령 결과(`gh run`, `curl` 등)로 확인한 것만 말합니다.
 - 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`next.config.ts`의 CSP 포함, `wrangler.jsonc`, 워크플로) 변경, 외부 CDN·글꼴 서버 추가.
-- 절대 금지: 비밀값(Stripe·Anthropic 키)을 `NEXT_PUBLIC_*`에 넣기, `.env*` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main`에 직접 푸시.
+- 절대 금지: 비밀값(Stripe·Anthropic 키)을 `NEXT_PUBLIC_*`에 넣기, `.env*` 커밋, `eslint-disable`·`--no-verify`로 검사 우회(5절의 정해 둔 예외만 허용), `main`에 직접 푸시.
 
 ## 9. 공통 규칙
 
