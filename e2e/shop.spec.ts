@@ -821,6 +821,11 @@ test.describe("디저트 추천", () => {
     await expect(results.getByRole("listitem")).toHaveCount(3);
     await expect(results).not.toContainText("바클라바");
     await expect(page.getByRole("status").filter({ hasText: "3개를 찾았습니다" })).toBeAttached();
+    // 추천 카드는 0.6초 동안 떠오르며 나타나므로(advisorRise), 다 나타난 뒤의 명도 대비를 잽니다.
+    // 기기가 바쁘면 연출 도중의 반투명 글자를 재어 color-contrast로 실패했습니다.
+    await results.evaluate((element) =>
+      Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+    );
     await scan(page);
   });
 
