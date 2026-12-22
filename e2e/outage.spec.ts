@@ -50,6 +50,10 @@ test("Claude가 끊기면 기본 추천을 보여 줍니다", async ({ page }) =
   const results = page.getByTestId("advisor-results");
   await expect(results).toContainText("기본 추천 (AI 미사용)");
   await expect(results.getByRole("listitem").first()).toBeVisible();
+  // 추천 카드는 0.6초 동안 떠오르며 나타나므로(advisorRise), 다 나타난 뒤의 명도 대비를 잽니다.
+  await results.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  );
   await scan(page);
 });
 
