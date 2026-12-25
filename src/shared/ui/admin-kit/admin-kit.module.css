@@ -228,9 +228,18 @@ textarea.input {
 
 select.input {
   appearance: none;
-  padding-right: 24px;
+  padding-right: 28px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='6' viewBox='0 0 11 6'%3E%3Cpath d='M.5.5l5 5 5-5' fill='none' stroke='%23000'/%3E%3C/svg%3E")
-    no-repeat right 4px center;
+    no-repeat right 8px center; /* 밑줄형 칸이라 왼쪽 여백이 없어 최소 간격 8px을 둡니다 */
+}
+
+/* 강제 색 모드에서는 고정 색 화살표가 안 보일 수 있어 브라우저 기본 모양으로 돌립니다 */
+@media (forced-colors: active) {
+  select.input,
+  .dialog select.input {
+    appearance: auto;
+    background-image: none;
+  }
 }
 
 .input:focus {

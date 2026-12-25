@@ -174,3 +174,12 @@ test("공개 데모의 MSW 워커는 어드민 범위에만 붙고 쇼핑몰 화
   await page.goto("/ko");
   expect(await page.evaluate(() => navigator.serviceWorker.controller === null)).toBe(true);
 });
+
+test("어드민 고르는 칸의 화살표는 오른쪽 끝에서 8px 떨어집니다", async ({ page }) => {
+  await enterDemo(page, "/admin/products/new");
+  const category = page.getByRole("combobox", { name: "분류" });
+  // 기본 화살표는 위치를 맞출 수 없으므로 끄고, 배경 화살표의 자리를 확인합니다.
+  await expect(category).toHaveCSS("appearance", "none");
+  await expect(category).toHaveCSS("background-position", "calc(100% - 8px) 50%");
+  await expect(category).toHaveCSS("padding-right", "28px");
+});

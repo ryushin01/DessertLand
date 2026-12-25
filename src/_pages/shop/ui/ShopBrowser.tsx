@@ -41,7 +41,7 @@ const area = css({
 });
 const field = css({ display: "grid", gap: "8px", maxWidth: "28rem" });
 const label = css({ fontSize: "0.9rem", fontWeight: "500" });
-const search = css({
+const searchStyle = css.raw({
   width: "100%",
   minHeight: "48px",
   paddingInline: "18px",
@@ -50,6 +50,17 @@ const search = css({
   background: "cocoa.950",
   color: "cream",
   fontSize: "1rem",
+});
+const search = css(searchStyle);
+// 기본 화살표는 안쪽 여백과 상관없이 테두리에 붙어 그려지므로, 끄고 글자 왼쪽 여백(18px)만큼 띄워 직접 둡니다.
+const sortSelect = css(searchStyle, {
+  // 강제 색 모드에서는 고정 색 화살표가 안 보일 수 있어, 그 밖에서만 바꿉니다.
+  "@media (forced-colors: none)": {
+    appearance: "none",
+    // 긴 선택지 글이 겹치지 않게 화살표 자리를 비웁니다.
+    paddingInlineEnd: "44px",
+    background: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" fill="none" stroke="white"><path d="M1 1l5 5 5-5"/></svg>') no-repeat right 18px center token(colors.cocoa.950)`,
+  },
 });
 const groups = css({ display: "flex", flexWrap: "wrap", gap: "16px 32px" });
 const group = css({ display: "grid", gap: "8px" });
@@ -180,14 +191,14 @@ export function ShopBrowser({ products: original, tastesBySlug, categoryKey }: S
             </ul>
           </div>
         </div>
-        {/* 정렬 칸은 검색 칸과 같은 모양(field·search)을 그대로 써서 CSS를 늘리지 않습니다. */}
+        {/* 정렬 칸은 검색 칸과 같은 모양(field·search)을 쓰고 화살표 자리만 더합니다. */}
         <div className={field}>
           <label htmlFor="shop-sort" className={label}>
             {t("sortLabel")}
           </label>
           <select
             id="shop-sort"
-            className={search}
+            className={sortSelect}
             value={sort}
             onChange={(event) => {
               // 선택지 밖의 값(개발자 도구로 고친 값 등)은 받지 않습니다.
