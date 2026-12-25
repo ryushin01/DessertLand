@@ -429,6 +429,10 @@ test("목록을 가격·이름 순서로 늘어놓고, 기본 순서로 되돌�
 
   const sort = page.getByRole("combobox", { name: "정렬" });
   await expect(sort).toHaveValue("default");
+  // 화살표는 글자 왼쪽 여백(18px)만큼 오른쪽 끝에서 떨어져야 합니다(기본 화살표는 테두리에 붙음).
+  await expect(sort).toHaveCSS("appearance", "none");
+  await expect(sort).toHaveCSS("background-position", "calc(100% - 18px) 50%");
+  await expect(sort).toHaveCSS("padding-right", "44px");
   await sort.selectOption({ label: "가격 낮은순" });
   // 순서가 바뀔 때까지 기다린 뒤 값을 읽습니다(고정 대기 대신 조건 대기).
   await expect
