@@ -24,7 +24,7 @@ Workers 무료 한도: 요청 하루 10만, 요청당 CPU 10ms, 메모리 128MB,
 ## 배포 절차
 
 1. PR을 병합합니다.
-2. `main` 푸시로 `.github/workflows/deploy.yml`이 `pnpm cf:deploy`(= `opennextjs-cloudflare build` → `deploy`)를 돌립니다(`gh run list -w deploy.yml`로 확인). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뛰고 실행 요약·경고에 "배포하지 않음"을 남깁니다. 손으로 올릴 때는 Deploy를 `main`에서 수동 실행하거나(다른 브랜치를 고르면 잡을 건너뜀) 이 Mac에서 `pnpm cf:deploy`(`wrangler login` 필요)를 돌립니다. 시크릿은 쓰지 않습니다(없으면 내장 테스트 결제·기본 추천으로 동작).
+2. `main` 푸시로 `.github/workflows/deploy.yml`이 `pnpm cf:deploy`(= `opennextjs-cloudflare build` → `deploy`)를 돌립니다(`gh run list -w deploy.yml`로 확인). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 무엇이 없는지 알리고 실패합니다. GitHub `production` 환경은 `main`에서만 쓸 수 있습니다. 손으로 올릴 때는 Deploy를 `main`에서 수동 실행하거나(다른 브랜치를 고르면 잡을 건너뜀) 이 Mac에서 `pnpm cf:deploy`(`wrangler login` 필요)를 돌립니다. 시크릿은 쓰지 않습니다(없으면 내장 테스트 결제·기본 추천으로 동작).
 3. 운영 주소와 `/admin`, `/storybook/index.html`이 200이고 보안 헤더가 붙는지 확인합니다.
 4. 태그·GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 절)를 만듭니다.
 
