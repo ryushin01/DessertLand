@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { Allergen, Product } from "@/entities/product";
 import { LOCALES } from "@/shared/i18n/index.server";
 import { clientKey, createRateLimiter } from "@/shared/lib/rate-limit";
+import { createSharedRateLimiter } from "@/shared/lib/rate-limit/index.server";
 
 import { isRecommendRequest, recommendLocally } from "../lib/recommend";
 import type { RecommendEvent, RecommendRequest, Recommendation } from "../model/types";
@@ -11,8 +12,9 @@ import { isClaudeEnabled, streamRecommendation } from "./claude.server";
 import { buildSystemPrompt } from "./prompt";
 
 // 공개 데모라 호출 비용을 제한합니다. 사람별 제한을 넘으면 429, 전체 제한을 넘으면 기본 추천으로 돌립니다.
+// 비용이 걸린 하루 상한만 모든 인스턴스가 함께 셉니다(사람별 제한까지 보내면 Redis 명령만 늘어남).
 const perClient = createRateLimiter(8, 60_000);
-const perDay = createRateLimiter(300, 24 * 60 * 60_000);
+const perDay = createSharedRateLimiter("recommend-day", 300, 24 * 60 * 60_000);
 
 async function loadWords(locale: string) {
   const [tProducts, tCategories, tAllergens, tAdvisor] = await Promise.all([
@@ -56,7 +58,7 @@ export async function POST(request: NextRequest) {
       try {
         let result: Recommendation | null = null;
         // API 키가 있고 하루 전체 한도가 남았을 때만 Claude를 부르고, 아니면 규칙 기반 기본 추천을 씁니다.
-        if (isClaudeEnabled() && perDay.take("global")) {
+        if (isClaudeEnabled() && (await perDay.take("global"))) {
           try {
             const descriptions = await getTranslations({ locale: "en", namespace: "products" });
             result = await streamRecommendation({

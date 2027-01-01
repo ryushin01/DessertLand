@@ -1,6 +1,9 @@
 // @vitest-environment node
+import { HttpResponse, http } from "msw";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { server } from "@/_app/mocks/node";
 
 vi.mock("server-only", () => ({}));
 const config = vi.hoisted(() => ({
@@ -50,5 +53,18 @@ describe("어드민 들어가기 API", () => {
     const response = await post({ mode: "password", password: "correct horse battery" }, "6.6.6.6");
     expect(response.status).toBe(200);
     expect(response.headers.get("set-cookie")).toMatch(/dl_admin=v1\.\d+\..+HttpOnly/i);
+  });
+
+  it("다른 인스턴스까지 합쳐 10번을 넘으면 맞는 비밀번호도 받지 않습니다", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://fake-redis.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "fake-token");
+    server.use(
+      http.post("https://fake-redis.test/pipeline", () =>
+        HttpResponse.json([{ result: 11 }, { result: 1 }]),
+      ),
+    );
+    const body = { mode: "password", password: "correct horse battery" };
+    expect((await post(body, "7.7.7.7")).status).toBe(429);
+    vi.unstubAllEnvs();
   });
 });

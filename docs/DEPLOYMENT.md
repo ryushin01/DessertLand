@@ -13,7 +13,7 @@ Workers 무료 한도: 요청 하루 10만, 요청당 CPU 10ms, 메모리 128MB,
 
 ## 환경 변수(이름만)
 
-- 서버 전용: `STRIPE_SECRET_KEY`(테스트 키만), `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ADMIN_PASSWORD`(데모가 꺼진 빌드의 어드민, 12자 이상)
+- 서버 전용: `STRIPE_SECRET_KEY`(테스트 키만), `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ADMIN_PASSWORD`(데모가 꺼진 빌드의 어드민, 12자 이상), `UPSTASH_REDIS_REST_URL`·`UPSTASH_REDIS_REST_TOKEN`(횟수 제한을 함께 세는 Redis. Worker 비밀값으로만 넣음: `pnpm exec wrangler secret put UPSTASH_REDIS_REST_URL`, 이어서 `UPSTASH_REDIS_REST_TOKEN`. 지우면 메모리 방식으로 돌아감)
 - 공개: `NEXT_PUBLIC_DEMO`(비우거나 1이면 공개 데모, 0이면 끔. 빌드 때 값이 박힘), `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SITE_URL`(도메인 연결 시 사이트맵·대표 주소·공유 이미지에 씀)
 - 값이 없어도 앱은 대체 동작으로 뜹니다(`docs/ARCHITECTURE.md`).
 

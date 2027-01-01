@@ -16,7 +16,13 @@
 
 ### AI 추천이 "기본 추천 (AI 미사용)"으로만 나옴
 
-`ANTHROPIC_API_KEY` 누락, API 오류·거절·응답 잘림, 30초 시간 초과, 일일 호출 상한(서버 인스턴스당 300회) 초과 때 규칙 기반으로 대신합니다. 키와 `ANTHROPIC_MODEL`, Claude Console의 사용 한도를 확인합니다.
+`ANTHROPIC_API_KEY` 누락, API 오류·거절·응답 잘림, 30초 시간 초과, 일일 호출 상한(300회. Redis가 있으면 전체, 없으면 서버 인스턴스마다) 초과 때 규칙 기반으로 대신합니다. 키와 `ANTHROPIC_MODEL`, Claude Console의 사용 한도를 확인합니다.
+
+### 로그에 "공유 요청 제한 실패"가 보임
+
+Redis로 잘 세고 있으면 인스턴스마다 처음 한 번 "공유 요청 제한 사용 중"이 남습니다. 비용 없이 확인하려면 `pnpm exec wrangler tail`을 켜고 `POST /api/payments`에 빈 본문 `{}`을 한 번 보냅니다(400으로 끝나고 결제는 없음).
+
+Redis(Upstash)가 답하지 않아 메모리로 세고 있다는 뜻입니다. 화면은 그대로 동작합니다. Upstash 콘솔에서 이달 명령 수(무료 50만 건)와 토큰을 확인하고, 급하면 두 비밀값을 지워(`pnpm exec wrangler secret delete UPSTASH_REDIS_REST_URL`) 1초 기다림을 없앱니다.
 
 ### 어드민에 들어갈 수 없음
 

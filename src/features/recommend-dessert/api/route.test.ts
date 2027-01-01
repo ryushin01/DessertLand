@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { HttpResponse, http } from "msw";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -82,5 +83,18 @@ describe("추천 API", () => {
     }
     expect(statuses.slice(0, 8).every((status) => status === 200)).toBe(true);
     expect(statuses[8]).toBe(429);
+  });
+
+  it("다른 인스턴스까지 합쳐 하루 300회를 넘으면 Claude를 부르지 않고 기본 추천을 보냅니다", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://fake-redis.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "fake-token");
+    server.use(
+      http.post("https://fake-redis.test/pipeline", () =>
+        HttpResponse.json([{ result: 301 }, { result: 1 }]),
+      ),
+    );
+    vi.stubEnv("ANTHROPIC_API_KEY", "msw-mock-key");
+    expect(await lastEvent(await post(request))).toMatchObject({ type: "done", source: "basic" });
+    vi.unstubAllEnvs();
   });
 });
