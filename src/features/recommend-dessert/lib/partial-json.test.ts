@@ -41,7 +41,7 @@ describe("parsePartialJson", () => {
 
   it("스트림의 모든 조각을 읽고, 끝까지 오면 완성된 값과 같습니다", () => {
     const full = JSON.stringify({
-      intro: "오늘은 \"달콤한\" 디저트를 골랐어요.",
+      intro: '오늘은 "달콤한" 디저트를 골랐어요.',
       excludedAllergens: ["nuts"],
       picks: [
         { slug: "baklava", reason: "견과 대신 꿀이 \\ 가득" },
@@ -67,4 +67,3 @@ describe("parsePartialJson", () => {
     expect(performance.now() - started).toBeLessThan(3000);
   });
 });
-

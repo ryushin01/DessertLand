@@ -16,6 +16,24 @@ permissions:
 # 검사 내용은 모두 `pnpm check <단계>`(scripts/check.mjs)에 있어 로컬 `pnpm check`와 같습니다.
 # 빌드는 한 번만 하고, 그 결과(.next, public/storybook)를 E2E 샤드(기본·MSW 목업·장애 서버 포함)와 Lighthouse가 다시 씁니다.
 jobs:
+  # 커밋 기록 전체에 비밀값이 섞였는지 봅니다(무료 바이너리, 버전과 체크섬 고정). 문서만 바뀌어도 늘 돕니다.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 비밀값 검사(gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+
   # 경로 필터: 문서만 바뀌면 검사를 건너뜁니다. 필수 검사(check)는 맨 아래 작업이 늘 답합니다.
   changes:
     runs-on: ubuntu-latest
@@ -40,9 +58,9 @@ jobs:
             echo "code=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # 서식(Prettier)은 문서에도 걸리므로 이 작업은 늘 돌고, 문서만 바뀌면 format:check만 봅니다.
   static:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -52,8 +70,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # typecheck · lint · lint:fsd · 단위 테스트와 커버리지(표는 이 실행의 요약에 씀)
-      - run: pnpm check static
+      # 서식 · typecheck · lint · lint:fsd · 단위 테스트와 커버리지(표는 이 실행의 요약에 씀)
+      - if: needs.changes.outputs.code == 'true'
+        run: pnpm check static
+      - if: needs.changes.outputs.code != 'true'
+        run: pnpm format:check
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -158,7 +179,7 @@ jobs:
   # main 보호의 필수 검사. 문서만 바뀌어 건너뛴 작업은 통과로 보고, 하나라도 실패·취소면 실패입니다.
   check:
     if: always()
-    needs: [changes, static, build, e2e, lhci]
+    needs: [changes, secrets, static, build, e2e, lhci]
     runs-on: ubuntu-latest
     steps:
       - env:

@@ -3,3 +3,5 @@ src/_app/styles/fonts/
 public/fonts/
 # 아이콘 글꼴 부분 집합(scripts/build-icons.py가 생성)
 src/shared/ui/icon/uicons-subset.css
+# MSW가 만드는 서비스 워커(npx msw init이 덮어씀)
+**/mockServiceWorker.js

@@ -37,7 +37,7 @@
 | `pnpm e2e`                         | 프로덕션 빌드 E2E와 axe, 오프라인·장애·시각 회귀 포함(먼저 `build`, 포트 4391·`E2E_PORT`)                      |
 | `pnpm size` / `pnpm lhci`          | 번들 예산(쇼핑몰 JS 367·CSS 21, 어드민 JS 210·CSS 54 kB, gzip) / Lighthouse(먼저 `build`)                      |
 
-- CI(`.github/workflows/ci.yml`)는 `pnpm check <단계>`를 부릅니다: 경로 필터(문서만이면 건너뜀) → static(타입·린트·FSD·커버리지, 표는 실행 요약) ∥ build+size → 빌드 결과를 받아 e2e 2샤드 ∥ lhci → 필수 검사 `check`. 실패할 때만 리포트·차이 이미지를 7일 보관합니다. Lighthouse는 `--upload.target=filesystem`.
+- CI(`.github/workflows/ci.yml`)는 `pnpm check <단계>`를 부릅니다: 경로 필터(문서만이면 `pnpm format:check`만) → static(서식·타입·린트·FSD·커버리지, 표는 실행 요약) ∥ build+size → 빌드 결과를 받아 e2e 2샤드 ∥ lhci → 필수 검사 `check`. 실패할 때만 리포트·차이 이미지를 7일 보관합니다. Lighthouse는 `--upload.target=filesystem`.
 - 시각 회귀(`e2e/visual*.spec.ts`, 기준 이미지 `e2e/__screenshots__`)는 Linux에서만 비교합니다. 화면을 바꿨으면 CI 실패 결과물(`playwright-1`·`playwright-2`의 `test-results/**/*-actual.png`)로 기준 이미지를 바꿉니다(`docs/DEVELOPMENT.md` "시각 회귀").
 - 오프라인 E2E(`e2e/offline.spec.ts`, 데스크톱·모바일)는 localhost 밖 요청을 모두 막고 `.env` 없이 빌드한 앱의 모든 라우트(쇼핑몰 10개 언어·어드민)·결제·Storybook이 뜨는지, 외부 요청·스크립트 오류 0건, axe를 봅니다. 장애 E2E(`e2e/outage.spec.ts`, 장애 서버 `E2E_MSW=outage`)는 키가 있는 배포본에서 Stripe·Claude가 끊긴 경우를 봅니다. 따로 돌릴 때는 `pnpm build && pnpm exec playwright test e2e/offline.spec.ts`.
 - API 목업은 MSW 한곳(`src/_app/mocks`)에 둡니다. 테스트에서 `vi.stubGlobal("fetch")`로 가짜를 만들지 말고 `server.use(http…)`를 씁니다. `pnpm e2e`는 같은 빌드를 MSW 목업 서버(`E2E_MSW=1`, 포트 `E2E_MOCK_PORT`=E2E 포트+1)로 한 번 더 띄워 키가 있는 흐름(`e2e/mocked.spec.ts`)을 봅니다.
@@ -45,7 +45,7 @@
 
 ## 5. 코드 스타일
 
-- ESLint(`eslint-config-next` + jsx-a11y recommended 전부). Prettier 설정(`.prettierrc.json`)은 `printWidth: 100`뿐이며, 표준과 다른 점: format 스크립트·CI 서식 검사는 없습니다. CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)은 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다.
+- ESLint(`eslint-config-next` + jsx-a11y recommended 전부). Prettier 설정(`.prettierrc.json`)은 `printWidth: 100`뿐이고 `pnpm format`(쓰기)·`pnpm format:check`(검사, `pnpm check static`과 CI에 들어 있음)로 씁니다. CSS는 Stylelint(`stylelint-config-standard`, `pnpm lint:css`). pre-commit(husky)은 스테이징 파일에만 lint-staged(eslint --fix, stylelint --fix, prettier)를 돌립니다. 훅은 그 전에 gitleaks로 커밋할 변경에 비밀값이 있는지 보고(설치돼 있을 때만, `brew install gitleaks`), CI는 커밋 기록 전체를 봅니다.
 - TypeScript strict(`tsconfig.json`의 `"strict": true`, `noUncheckedIndexedAccess`)를 유지하고 `any`·`as` 단언·`@ts-ignore`를 피합니다. 외부 입력(API 요청, 추천 스트림, 브라우저 저장값)은 서버·검사 함수로 다시 확인합니다(예: 금액은 서버가 카탈로그로 다시 계산, `parseRecommendEvent`, `isSessionId`).
 - 접근성 기준은 WCAG 2.2와 KWCAG 2.2이며, 자동 검사는 `eslint-plugin-jsx-a11y`와 axe(Storybook·Playwright)로 합니다. 네이티브 요소 먼저(장바구니 서랍은 `<dialog>` `showModal`), 텍스트 대비 4.5:1, 모든 기능 키보드 가능·초점 표시, 조작 크기 24px 이상(권장 44), 오류 칸에만 `aria-invalid`와 `aria-errormessage`·`aria-describedby` 연결(무엇이 잘못됐고 어떻게 고치는지), 바뀌는 안내는 `role="status"`(`<output>`에는 `aria-live`를 다시 쓰지 않음). axe를 통과해도 새 UI는 KWCAG 항목을 직접 점검합니다.
 - 정해 둔 예외(점검 시 고치지도 묻지도 않음): 장바구니 서랍(`widgets/cart-drawer/ui/CartDrawer.tsx`)의 `<dialog>` 배경을 누르면 닫는 동작은 마우스용 지름길이고 키보드는 Esc·닫기 버튼으로 닫으므로, 그 줄에서만 `jsx-a11y/click-events-have-key-events`·`no-noninteractive-element-interactions`를 끕니다(줄 위 이유 주석). 자동 생성 파일 `.storybook/public/mockServiceWorker.js`(MSW)의 `eslint-disable`도 그대로 둡니다. 새 예외가 필요하면 키보드 대안을 먼저 두고 이 목록에 더합니다.

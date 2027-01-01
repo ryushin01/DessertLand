@@ -62,12 +62,15 @@ describe("Stripe 주문 결과 반영", () => {
     const results = [{ sessionId: PAID, paid: true, purchased: ["tiramisu"] }];
     const store = setup([paidOrder], [{ slug: "tiramisu", quantity: 3 }]);
     const setItem = Storage.prototype.setItem;
-    const full = vi
-      .spyOn(Storage.prototype, "setItem")
-      .mockImplementation(function (this: Storage, key: string, value: string) {
-        if (key === ORDERS_KEY) throw new DOMException("저장 공간이 꽉 찼습니다", "QuotaExceededError");
-        setItem.call(this, key, value);
-      });
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+      this: Storage,
+      key: string,
+      value: string,
+    ) {
+      if (key === ORDERS_KEY)
+        throw new DOMException("저장 공간이 꽉 찼습니다", "QuotaExceededError");
+      setItem.call(this, key, value);
+    });
     store.set(settleStripeOrdersAtom, results);
     full.mockRestore();
     expect(store.get(cartLinesAtom)).toEqual([{ slug: "tiramisu", quantity: 3 }]);

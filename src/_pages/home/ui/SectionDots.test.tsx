@@ -24,8 +24,14 @@ describe("SectionDots", () => {
     );
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(6);
-    expect(screen.getByRole("link", { name: "디저트 카테고리" })).toHaveAttribute("href", "#categories");
-    expect(screen.getByRole("link", { name: "어떤 디저트가 좋을까요?" })).toHaveAttribute("href", "#advisor");
+    expect(screen.getByRole("link", { name: "디저트 카테고리" })).toHaveAttribute(
+      "href",
+      "#categories",
+    );
+    expect(screen.getByRole("link", { name: "어떤 디저트가 좋을까요?" })).toHaveAttribute(
+      "href",
+      "#advisor",
+    );
     expect(links[0]).toHaveAttribute("aria-current", "true");
   });
 });

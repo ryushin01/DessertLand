@@ -12,7 +12,15 @@ vi.mock("@/shared/i18n", async () => {
   return {
     ...routing,
     usePathname: () => "/",
-    Link: ({ children, locale, ...props }: { children: React.ReactNode; locale: string; href: unknown }) => (
+    Link: ({
+      children,
+      locale,
+      ...props
+    }: {
+      children: React.ReactNode;
+      locale: string;
+      href: unknown;
+    }) => (
       <a {...props} href={`/${locale}`}>
         {children}
       </a>
@@ -34,13 +42,21 @@ describe("LocaleSwitcher", () => {
     const links = within(container.querySelector("ul")!).getAllByRole("link", { hidden: true });
     expect(links).toHaveLength(LOCALES.length);
     for (const link of links) {
-      expect(link.querySelector("svg")?.closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
+      expect(link.querySelector("svg")?.closest("[aria-hidden]")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
     }
-    expect(screen.getByRole("link", { name: "United States, English", hidden: true })).toHaveAttribute("lang", "en");
+    expect(
+      screen.getByRole("link", { name: "United States, English", hidden: true }),
+    ).toHaveAttribute("lang", "en");
   });
 
   it("지금 언어는 aria-current로 알린다", () => {
     renderSwitcher();
-    expect(screen.getByRole("link", { name: "대한민국, 한국어", hidden: true })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: "대한민국, 한국어", hidden: true })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
   });
 });

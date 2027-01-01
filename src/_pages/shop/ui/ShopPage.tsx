@@ -42,7 +42,9 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
   return { title, alternates: localeAlternates(locale, "/shop"), openGraph: siteOpenGraph(title) };
 }
 
-export async function generateCategoryMetadata({ params }: ShopCategoryPageProps): Promise<Metadata> {
+export async function generateCategoryMetadata({
+  params,
+}: ShopCategoryPageProps): Promise<Metadata> {
   const { locale, category } = await params;
   if (!isCategory(category)) return {};
   const t = await getTranslations({ locale, namespace: "shop" });
