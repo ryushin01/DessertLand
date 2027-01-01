@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 1.5.8 - 2027-01-01
+
+의존성 묶음을 올렸습니다(Dependabot #119를 ryushin01 커밋으로 다시 만듦). 화면과 기능은 그대로입니다.
+
+- 의존성: `@anthropic-ai/sdk` 1.25.0, `@sentry/browser` 11.29.0, jotai 3.1.1, next-intl 4.17.5, wretch 3.1.3, Steiger 0.11.1, `@feature-sliced/steiger-plugin` 0.10.0, Panda CSS 2.8.0, `@vitejs/plugin-react` 6.4.0, lint-staged 17.7.1, MSW 3.0.13, Stylelint 18.3.0, Wrangler 4.177.0
+
 ## 1.5.7 - 2027-01-01
 
 - 보안: 하위 의존성을 고친 판으로 올림 — `glob` 15.0.20, `ws` 8.23.4. 1.5.6의 갱신 뒤 새로 드러난 보안 경고를 막음. 운영에서 돌아가는 화면과 기능은 그대로
