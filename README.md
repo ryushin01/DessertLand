@@ -123,7 +123,7 @@
 | 결제       | Stripe Checkout(테스트 모드)                                                                                      |
 | AI         | Claude API (`@anthropic-ai/sdk`)                                                                                  |
 | 모션       | GSAP(ScrollTrigger), Lenis, OGL(WebGL)                                                                            |
-| 품질       | ESLint(jsx-a11y), Steiger, Vitest, Testing Library, MSW, Storybook 10, Playwright, axe, size-limit, Lighthouse CI |
+| 품질       | ESLint(jsx-a11y), Steiger, Vitest, Testing Library, MSW, Storybook 11, Playwright, axe, size-limit, Lighthouse CI |
 | 모니터링   | Sentry(DSN이 있을 때만, 같은 사이트 중계·서버 오류 포함), web-vitals                                              |
 | 구조       | Feature-Sliced Design                                                                                             |
 
