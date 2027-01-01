@@ -28,4 +28,4 @@ export { RECOMMEND_EVENTS, appHandlers, recommendChunks } from "./app";
 export { claudeHandlers, claudeSseChunks } from "./claude";
 export { outageHandlers } from "./outage";
 export { sentryHandlers } from "./sentry";
-export { resetStripeSessions, seedStripeSession, stripeHandlers } from "./stripe";
+export { resetStripeSessions, stripeHandlers } from "./stripe";

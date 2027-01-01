@@ -56,8 +56,6 @@ export const productFormSchema = z.object({
   allergens: z.array(z.enum(ALLERGENS)),
   tastes: z.array(z.enum(TASTES)),
 });
-export type ProductForm = z.infer<typeof productFormSchema>;
-export type ProductFormInput = z.input<typeof productFormSchema>;
 
 /** 새 상품(어드민에서 추가). slug는 주소에 쓰므로 영문 소문자·숫자·하이픈만 받습니다. */
 export const newProductSchema = z.object({
@@ -81,7 +79,6 @@ export const newProductSchema = z.object({
     .min(1, { error: "중량은 1g 이상이어야 합니다." })
     .max(5000, { error: "중량은 5,000g 이하여야 합니다." }),
 });
-export type NewProduct = z.infer<typeof newProductSchema>;
 
 export const customProductSchema = z.object({
   slug: z.string(),

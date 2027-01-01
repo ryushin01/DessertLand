@@ -22,13 +22,7 @@ export {
   newProductSchema,
   productFormSchema,
 } from "./model/schema";
-export type {
-  AdminLocale,
-  CustomProduct,
-  NewProduct,
-  ProductForm,
-  ProductFormInput,
-} from "./model/schema";
+export type { AdminLocale, CustomProduct } from "./model/schema";
 export {
   CUSTOM_PRODUCTS_KEY,
   addCustomProduct,

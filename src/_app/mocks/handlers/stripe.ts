@@ -101,22 +101,4 @@ export const stripeHandlers = [
   }),
 ];
 
-/** 테스트가 미리 결제된 세션을 넣을 때 씁니다. */
-export function seedStripeSession(session: Partial<MockSession> & { id: string }) {
-  sessions.set(session.id, {
-    object: "checkout.session",
-    url: `https://checkout.stripe.com/c/pay/${session.id}`,
-    status: "complete",
-    payment_status: "paid",
-    currency: "krw",
-    amount_total: 0,
-    created: Math.floor(Date.now() / 1000),
-    locale: "ko",
-    metadata: { app: "dessert-land", source: "cart" },
-    payment_intent: `pi_test_${session.id}`,
-    success_url: "",
-    ...session,
-  });
-}
-
 export const resetStripeSessions = () => sessions.clear();

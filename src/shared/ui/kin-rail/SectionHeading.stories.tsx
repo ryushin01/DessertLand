@@ -8,7 +8,14 @@ const meta: Meta<typeof SectionHeading> = {
   component: SectionHeading,
   decorators: [
     (Story) => (
-      <div style={{ background: "#00020e", color: "#fff", padding: "160px 56px 220px", overflow: "clip" }}>
+      <div
+        style={{
+          background: "#00020e",
+          color: "#fff",
+          padding: "160px 56px 220px",
+          overflow: "clip",
+        }}
+      >
         <Story />
       </div>
     ),

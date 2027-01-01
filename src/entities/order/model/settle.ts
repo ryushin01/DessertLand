@@ -1,6 +1,11 @@
 import { atom } from "jotai";
 
-import { cartLinesAtom, deductPurchased, removePurchased, type CartLine } from "@/entities/cart/@x/order";
+import {
+  cartLinesAtom,
+  deductPurchased,
+  removePurchased,
+  type CartLine,
+} from "@/entities/cart/@x/order";
 
 import { updateSavedOrdersAtom } from "./atoms";
 import { settleOrders, type SavedOrder } from "./saved-orders";
@@ -31,12 +36,17 @@ export const settleStripeOrdersAtom = atom(
       for (const result of results) {
         if (!result.paid) continue;
         const order = orders.find(
-          (item): item is StripeOrder => item.kind === "stripe" && item.sessionId === result.sessionId,
+          (item): item is StripeOrder =>
+            item.kind === "stripe" && item.sessionId === result.sessionId,
         );
         if (!order) remove.push(...result.purchased);
         // 이미 반영한 주문과 바로 구매는 장바구니를 건드리지 않습니다.
         else if (!order.settled && order.source === "cart") {
-          recorded.push({ sessionId: order.sessionId, items: order.items, purchased: result.purchased });
+          recorded.push({
+            sessionId: order.sessionId,
+            items: order.items,
+            purchased: result.purchased,
+          });
         }
       }
       return settleOrders(
@@ -45,7 +55,9 @@ export const settleStripeOrdersAtom = atom(
       );
     });
     const settledInStorage = new Set(
-      stored.flatMap((order) => (order.kind === "stripe" && order.settled ? [order.sessionId] : [])),
+      stored.flatMap((order) =>
+        order.kind === "stripe" && order.settled ? [order.sessionId] : [],
+      ),
     );
     const deduct: CartLine[] = [];
     for (const order of recorded) {
