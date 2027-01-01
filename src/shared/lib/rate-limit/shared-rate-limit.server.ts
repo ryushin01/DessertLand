@@ -15,8 +15,15 @@ const TIMEOUT_MS = 1000;
 // 파이프라인 응답은 명령마다 { result } 하나입니다. 첫 명령(INCR)의 값만 씁니다.
 const pipelineSchema = z.tuple([z.object({ result: z.number() })]).rest(z.unknown());
 
-// 운영에서 Redis로 세고 있는지 로그로 확인할 수 있게, 인스턴스마다 처음 성공했을 때 한 번만 남깁니다.
+// 운영에서 Redis로 세고 있는지 로그로 확인할 수 있게, 인스턴스마다 처음 한 번만 남깁니다.
 let reported = false;
+function reportOnce(message: string) {
+  if (reported) return;
+  reported = true;
+  console.info(message);
+}
+
+const SECRET_NAMES = ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"] as const;
 
 /** 비밀값이 둘 다 있을 때만 접속 정보를 돌려줍니다. 요청마다 읽어 비밀값을 넣고 빼면 바로 따릅니다. */
 function redisConfig() {
@@ -52,7 +59,13 @@ export function createSharedRateLimiter(
     async take(key, now = Date.now()) {
       if (!memory.take(key, now)) return false;
       const redis = redisConfig();
-      if (!redis) return true;
+      if (!redis) {
+        // 비밀값을 만들었는데 내용이 비어 있으면 조용히 메모리로 돌아가므로, 이름만 알립니다(값은 남기지 않음).
+        const empty = SECRET_NAMES.filter((secret) => process.env[secret]?.trim() === "");
+        if (empty.length > 0)
+          reportOnce(`공유 요청 제한 사용 안 함: 내용이 빈 비밀 이름 ${empty.join(", ")}`);
+        return true;
+      }
       try {
         // 키에 구간 번호를 넣어, 구간이 바뀌면 새로 셉니다. 만료는 지난 키를 치우는 일만 합니다.
         const id = `dessert-land:limit:${name}:${Math.floor(now / windowMs)}:${await hashKey(redis.token, key)}`;
@@ -67,10 +80,7 @@ export function createSharedRateLimiter(
           .post()
           .json();
         const { result } = pipelineSchema.parse(body)[0];
-        if (!reported) {
-          reported = true;
-          console.info("공유 요청 제한 사용 중");
-        }
+        reportOnce("공유 요청 제한 사용 중");
         return result <= limit;
       } catch (error) {
         // 주소·토큰이 섞이지 않게 오류 이름만 남깁니다.

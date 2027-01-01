@@ -70,6 +70,16 @@ describe("createSharedRateLimiter", () => {
     expect(console.info).toHaveBeenCalledTimes(1);
   });
 
+  it("비밀값이 비어 있으면 값이 아니라 이름만 로그로 알립니다", async () => {
+    vi.resetModules();
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", " ");
+    const fresh = await import("./shared-rate-limit.server");
+    await fresh.createSharedRateLimiter("t6", 5, WINDOW).take("a", 0);
+    expect(console.info).toHaveBeenCalledWith(
+      "공유 요청 제한 사용 안 함: 내용이 빈 비밀 이름 UPSTASH_REDIS_REST_URL",
+    );
+  });
+
   it("메모리에서 이미 막힌 요청은 Redis를 부르지 않습니다", async () => {
     const { calls } = fakeRedis();
     const limiter = createSharedRateLimiter("t2", 1, WINDOW);
