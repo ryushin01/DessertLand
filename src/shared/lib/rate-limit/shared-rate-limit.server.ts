@@ -62,7 +62,8 @@ export function createSharedRateLimiter(
       if (!redis) {
         // 비밀값을 만들었는데 내용이 비어 있으면 조용히 메모리로 돌아가므로, 이름만 알립니다(값은 남기지 않음).
         const empty = SECRET_NAMES.filter((secret) => process.env[secret]?.trim() === "");
-        if (empty.length > 0) reportOnce(`공유 요청 제한 꺼짐: 값이 빈 비밀값 ${empty.join(", ")}`);
+        if (empty.length > 0)
+          reportOnce(`공유 요청 제한 사용 안 함: 내용이 빈 비밀 이름 ${empty.join(", ")}`);
         return true;
       }
       try {

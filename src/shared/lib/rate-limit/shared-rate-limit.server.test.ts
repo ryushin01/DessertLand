@@ -76,7 +76,7 @@ describe("createSharedRateLimiter", () => {
     const fresh = await import("./shared-rate-limit.server");
     await fresh.createSharedRateLimiter("t6", 5, WINDOW).take("a", 0);
     expect(console.info).toHaveBeenCalledWith(
-      "공유 요청 제한 꺼짐: 값이 빈 비밀값 UPSTASH_REDIS_REST_URL",
+      "공유 요청 제한 사용 안 함: 내용이 빈 비밀 이름 UPSTASH_REDIS_REST_URL",
     );
   });
 
