@@ -5,3 +5,5 @@ public/fonts/
 src/shared/ui/icon/uicons-subset.css
 # MSW가 만드는 서비스 워커(npx msw init이 덮어씀)
 **/mockServiceWorker.js
+# pnpm이 쓰는 잠금 파일(pnpm이 자기 서식으로 다시 씀)
+pnpm-lock.yaml

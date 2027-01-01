@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 1.5.10 - 2027-01-01
+
+- 개발: Storybook 11.1.2(`storybook`, `@storybook/nextjs-vite`, `@storybook/addon-a11y`). Storybook이 `public`을 스스로 복사하게 바뀌어 `.storybook/main.ts`의 정적 폴더 설정을 고침. 화면과 기능은 그대로
+
 ## 1.5.9 - 2027-01-01
 
 - 개발: 비밀값 검사(gitleaks 8.30.1, 체크섬 고정)를 CI와 커밋 훅에 넣음. CI는 커밋 기록 전체를, 훅은 커밋할 변경만 봄
