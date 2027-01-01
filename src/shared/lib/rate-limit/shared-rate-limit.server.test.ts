@@ -29,6 +29,7 @@ describe("createSharedRateLimiter", () => {
   beforeEach(() => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", URL);
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "fake-token");
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
   afterEach(() => {
@@ -57,6 +58,16 @@ describe("createSharedRateLimiter", () => {
     expect(count?.[0]).toBe("INCR");
     expect(expire).toEqual(["PEXPIRE", count?.[1], String(WINDOW)]);
     expect(JSON.stringify(calls)).not.toContain("203.0.113.7");
+  });
+
+  it("Redis로 센 것을 인스턴스마다 한 번만 로그로 알립니다", async () => {
+    vi.resetModules();
+    const fresh = await import("./shared-rate-limit.server");
+    fakeRedis();
+    const limiter = fresh.createSharedRateLimiter("t5", 5, WINDOW);
+    await limiter.take("a", 0);
+    await limiter.take("a", 1);
+    expect(console.info).toHaveBeenCalledTimes(1);
   });
 
   it("메모리에서 이미 막힌 요청은 Redis를 부르지 않습니다", async () => {

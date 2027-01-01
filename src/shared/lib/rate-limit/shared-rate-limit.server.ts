@@ -15,6 +15,9 @@ const TIMEOUT_MS = 1000;
 // 파이프라인 응답은 명령마다 { result } 하나입니다. 첫 명령(INCR)의 값만 씁니다.
 const pipelineSchema = z.tuple([z.object({ result: z.number() })]).rest(z.unknown());
 
+// 운영에서 Redis로 세고 있는지 로그로 확인할 수 있게, 인스턴스마다 처음 성공했을 때 한 번만 남깁니다.
+let reported = false;
+
 /** 비밀값이 둘 다 있을 때만 접속 정보를 돌려줍니다. 요청마다 읽어 비밀값을 넣고 빼면 바로 따릅니다. */
 function redisConfig() {
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
@@ -63,10 +66,15 @@ export function createSharedRateLimiter(
           ])
           .post()
           .json();
-        return pipelineSchema.parse(body)[0].result <= limit;
+        const { result } = pipelineSchema.parse(body)[0];
+        if (!reported) {
+          reported = true;
+          console.info("공유 요청 제한 사용 중");
+        }
+        return result <= limit;
       } catch (error) {
         // 주소·토큰이 섞이지 않게 오류 이름만 남깁니다.
-        console.error("공유 횟수 제한 실패", error instanceof Error ? error.name : "unknown");
+        console.error("공유 요청 제한 실패", error instanceof Error ? error.name : "unknown");
         return true;
       }
     },
