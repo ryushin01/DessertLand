@@ -2,7 +2,7 @@
 
 ## 1.5.10 - 2027-01-01
 
-- 개발: Storybook 11.1.2(`storybook`, `@storybook/nextjs-vite`, `@storybook/addon-a11y`). 공식 이전 목록과 대조해 고칠 설정이 없음을 확인함. 화면과 기능은 그대로
+- 개발: Storybook 11.1.2(`storybook`, `@storybook/nextjs-vite`, `@storybook/addon-a11y`). Storybook이 `public`을 스스로 복사하게 바뀌어 `.storybook/main.ts`의 정적 폴더 설정을 고침. 화면과 기능은 그대로
 
 ## 1.5.9 - 2027-01-01
 
