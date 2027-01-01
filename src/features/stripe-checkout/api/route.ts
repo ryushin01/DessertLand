@@ -1,18 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 
-import { clientKey, createRateLimiter } from "@/shared/lib/rate-limit";
+import { clientKey } from "@/shared/lib/rate-limit";
+import { createSharedRateLimiter } from "@/shared/lib/rate-limit/index.server";
 
 import { buildSessionParams, isSessionRequest } from "./build-session";
 import { getStripeTestClient } from "./stripe.server";
 
-const limiter = createRateLimiter(20, 60_000);
+const limiter = createSharedRateLimiter("stripe-checkout", 20, 60_000);
 
 export async function POST(request: NextRequest) {
   // Stripe 테스트 키가 없으면 503으로 답하고, 화면은 내장 테스트 결제로 바꿉니다.
   const stripe = getStripeTestClient();
   if (!stripe) return NextResponse.json({ status: "disabled" }, { status: 503 });
-  if (!limiter.take(clientKey(request.headers))) {
+  if (!(await limiter.take(clientKey(request.headers)))) {
     return NextResponse.json({ status: "limited" }, { status: 429 });
   }
 

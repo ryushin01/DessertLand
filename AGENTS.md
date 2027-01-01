@@ -19,7 +19,7 @@
 
 - 패키지 매니저: pnpm(`packageManager` `pnpm@12.16.1`), Node.js 22(`.nvmrc`)
 - `corepack enable pnpm` → `pnpm install`(`prepare`가 `panda codegen`과 한중일 글꼴 복사 `scripts/copy-cjk-fonts.mjs` → `public/fonts/cjk/`, git 제외) → `pnpm dev`(http://localhost:3000)
-- 환경 변수(이름만, `.env.example` → `.env.local`): `STRIPE_SECRET_KEY`(테스트 키만), `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_DEMO`(비우거나 1이면 공개 데모: 어드민 둘러보기·쇼핑몰 반영, 0이면 끔), `ADMIN_PASSWORD`(데모가 꺼진 어드민 비밀번호), `NEXT_PUBLIC_SITE_URL`(도메인 연결 시), `E2E_PORT`·`BASE_URL`(테스트·스크린샷)
+- 환경 변수(이름만, `.env.example` → `.env.local`): `STRIPE_SECRET_KEY`(테스트 키만), `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `UPSTASH_REDIS_REST_URL`·`UPSTASH_REDIS_REST_TOKEN`(횟수 제한을 함께 세는 Redis, 없으면 메모리), `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_DEMO`(비우거나 1이면 공개 데모: 어드민 둘러보기·쇼핑몰 반영, 0이면 끔), `ADMIN_PASSWORD`(데모가 꺼진 어드민 비밀번호), `NEXT_PUBLIC_SITE_URL`(도메인 연결 시), `E2E_PORT`·`BASE_URL`(테스트·스크린샷)
 - `.env` 없이, 인터넷이 끊겨도 모든 화면이 내용과 함께 떠야 합니다. 결제는 키가 없거나 Stripe 세션 만들기가 실패(502·네트워크 오류)하면 내장 테스트 결제창(`POST /api/payments`)으로 바꾸고 `role="status"`로 알리며, 추천은 키가 없거나 실패·시간 초과(30초)면 규칙 기반 기본 추천("기본 추천 (AI 미사용)")입니다. 글꼴은 모두 같은 출처(Gilda Display `next/font/local`, 일본어·중국어 Fontsource 복사본, HS봄바람체 저장소 파일)이고 외부 글꼴 서버(Google Fonts)를 쓰지 않습니다. 자세한 표는 `docs/DEVELOPMENT.md`의 "오프라인·외부 서비스 대체".
 - 그 밖의 명령: `pnpm storybook`, `pnpm analyze`, `pnpm fonts`, `pnpm screenshots`(Stripe 키 없이 `pnpm build && pnpm start` 뒤 `BASE_URL` 지정)
 - 언어·상품을 더할 때는 `docs/DEVELOPMENT.md`의 "언어 추가"·"상품 추가" 순서를 따릅니다(메시지 파일, 통화, 맛, 사진 출처, 새 문자 체계면 `CJK_FONTS`와 `copy-cjk-fonts.mjs`의 `LOCALES`).
@@ -76,7 +76,7 @@
 ## 8. 보안·주의사항
 
 - 비밀값과 `.env*`의 실제 값을 커밋하지 않습니다. Stripe는 테스트 키(`sk_test_`·`rk_test_`)만 쓰고 운영 키는 `stripe.server.ts`가 거부합니다. 이 제한을 풀지 않습니다.
-- Claude API는 유료이므로 공개 데모의 비용 상한(사람당 분당 8회, 인스턴스당 하루 300회)과 입력 200자 제한을 유지하고, 고객 입력은 로그에 남기지 않으며 프롬프트에서 지시가 아닌 데이터로 다룹니다.
+- Claude API는 유료이므로 공개 데모의 비용 상한(사람당 분당 8회, 하루 300회(Redis가 없으면 인스턴스마다))과 입력 200자 제한을 유지하고, 고객 입력은 로그에 남기지 않으며 프롬프트에서 지시가 아닌 데이터로 다룹니다.
 - Stripe 샌드박스를 다른 프로젝트와 함께 쓰므로 세션 메타데이터 `app: "dessert-land"`를 유지하고, 웹훅 설정을 바꾸지 않습니다. 이름·이메일·주소는 브라우저에도 남기지 않습니다.
 - 사진은 Unsplash License 무료 사진과 Wikimedia Commons 자유 라이선스(CC0, 퍼블릭 도메인, CC BY, CC BY-SA)만 쓰고, 출처는 README '출처'와 `docs/credits.md`에 둡니다(`photo-credits.test.ts`가 확인). Flaticon UIcons 출처 링크는 바닥글에 둡니다.
 - 지원 언어는 10개 이내로 유지합니다.

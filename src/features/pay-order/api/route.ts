@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { clientKey, createRateLimiter } from "@/shared/lib/rate-limit";
+import { clientKey } from "@/shared/lib/rate-limit";
+import { createSharedRateLimiter } from "@/shared/lib/rate-limit/index.server";
 
 import { confirmPayment } from "./confirmPayment";
 
@@ -8,10 +9,10 @@ import { confirmPayment } from "./confirmPayment";
 const STATUS_CODES = { approved: 200, declined: 402, amount_mismatch: 409, invalid: 400 } as const;
 
 // 한 곳에서 1분에 60번까지만 받습니다(남용 방지).
-const limiter = createRateLimiter(60, 60_000);
+const limiter = createSharedRateLimiter("pay-order", 60, 60_000);
 
 export async function POST(request: Request) {
-  if (!limiter.take(clientKey(request.headers))) {
+  if (!(await limiter.take(clientKey(request.headers)))) {
     return NextResponse.json({ status: "invalid" }, { status: 429 });
   }
   let body: unknown = null;

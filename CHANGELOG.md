@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 1.6.0 - 2027-01-01
+
+- 기능: 횟수 제한을 모든 서버 인스턴스가 함께 세게 함(Upstash Redis, HTTP). AI 추천 하루 300회, 어드민 비밀번호 로그인 1분 10번, Stripe 결제 세션 1분 20번, 내장 테스트 결제 1분 60번에 적용
+- 안전: 비밀값(`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`)이 없거나 Redis가 1초 안에 답하지 않으면 지금처럼 메모리로 셈. 메모리 제한은 Redis가 있어도 늘 먼저 적용되어 AI 비용 상한이 풀리지 않음
+- 개인정보: 사용자 주소(IP)는 해시로 바꿔 보내고 키는 구간이 지나면 만료됨
+
 ## 1.5.10 - 2027-01-01
 
 - 개발: Storybook 11.1.2(`storybook`, `@storybook/nextjs-vite`, `@storybook/addon-a11y`). Storybook이 `public`을 스스로 복사하게 바뀌어 `.storybook/main.ts`의 정적 폴더 설정을 고침. 화면과 기능은 그대로

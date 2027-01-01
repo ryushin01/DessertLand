@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { HttpResponse, http } from "msw";
 import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -70,5 +71,18 @@ describe("Stripe 결제 세션 API", () => {
       expect((await post({ ...order, expectedTotal: 1 })).status).toBe(409);
       expect((await post({ items: [] })).status).toBe(400);
     });
+  });
+
+  it("다른 인스턴스까지 합쳐 20번을 넘으면 받지 않습니다", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://fake-redis.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "fake-token");
+    server.use(
+      http.post("https://fake-redis.test/pipeline", () =>
+        HttpResponse.json([{ result: 21 }, { result: 1 }]),
+      ),
+    );
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_msw_mock");
+    expect((await post({ ...order, expectedTotal: 13300 })).status).toBe(429);
+    vi.unstubAllEnvs();
   });
 });

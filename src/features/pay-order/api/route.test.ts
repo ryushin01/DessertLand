@@ -1,5 +1,8 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { HttpResponse, http } from "msw";
+import { describe, expect, it, vi } from "vitest";
+
+import { server } from "@/_app/mocks/node";
 
 import { POST } from "./route";
 
@@ -46,5 +49,17 @@ describe("내장 테스트 결제 API", () => {
     }
     expect(statuses.slice(0, 60).every((status) => status === 400)).toBe(true);
     expect(statuses[60]).toBe(429);
+  });
+
+  it("다른 인스턴스까지 합쳐 60번을 넘으면 받지 않습니다", async () => {
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://fake-redis.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "fake-token");
+    server.use(
+      http.post("https://fake-redis.test/pipeline", () =>
+        HttpResponse.json([{ result: 61 }, { result: 1 }]),
+      ),
+    );
+    expect((await post(JSON.stringify(order), "6.6.6.6")).status).toBe(429);
+    vi.unstubAllEnvs();
   });
 });

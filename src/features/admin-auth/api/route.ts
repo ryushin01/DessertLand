@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
-import { clientKey, createRateLimiter } from "@/shared/lib/rate-limit";
+import { clientKey } from "@/shared/lib/rate-limit";
+import { createSharedRateLimiter } from "@/shared/lib/rate-limit/index.server";
 
 import {
   ADMIN_COOKIE,
@@ -14,7 +15,7 @@ import { adminAuthConfig } from "./config.server";
 import { isAdminRequest } from "./guard.server";
 
 // 비밀번호 대입 공격을 줄이려고 사용자(IP)당 1분에 10번까지만 허용합니다.
-const limiter = createRateLimiter(10, 60_000);
+const limiter = createSharedRateLimiter("admin-login", 10, 60_000);
 
 // mode 값에 따라 필요한 칸이 달라지는 요청 본문을 한 번에 검사합니다(데모는 칸 없음, 비밀번호는 password 필수).
 const bodySchema = z.discriminatedUnion("mode", [
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ status: "invalid" }, { status: 400 });
   // 비밀번호 맞히기를 막는 제한이라 비밀번호 들어가기에만 셉니다(공개 데모 입장은 비밀값이 없어 세지 않음).
-  if (parsed.data.mode === "password" && !limiter.take(clientKey(request.headers))) {
+  if (parsed.data.mode === "password" && !(await limiter.take(clientKey(request.headers)))) {
     return NextResponse.json({ status: "limited" }, { status: 429 });
   }
   const config = adminAuthConfig();
