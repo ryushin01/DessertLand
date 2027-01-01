@@ -9,17 +9,17 @@ updates:
     labels:
       - dependencies
     commit-message:
-      prefix: 'build(deps)'
-      prefix-development: 'build(deps-dev)'
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
     schedule:
       interval: weekly
       day: monday
-      time: '09:00'
+      time: "09:00"
       timezone: Asia/Seoul
     groups:
       minor-and-patch:
-        update-types: ['minor', 'patch']
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: monthly
+      interval: weekly
